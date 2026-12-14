@@ -1,6 +1,14 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { CalendarState } from '@shared/calendarState'
 import { IpcChannel, type GlanceApi } from '@shared/ipc-contract'
+import type { Settings } from '@shared/settings'
+
+/** Subscribes to a main → renderer push without exposing the Electron event object. */
+function subscribe<T>(channel: string, listener: (payload: T) => void): () => void {
+  const wrapped = (_event: IpcRendererEvent, payload: T) => listener(payload)
+  ipcRenderer.on(channel, wrapped)
+  return () => ipcRenderer.removeListener(channel, wrapped)
+}
 
 // The preload exposes a small, typed API instead of `ipcRenderer` itself, so the
 // renderer can only call the operations listed in GlanceApi.
@@ -13,12 +21,9 @@ const api: GlanceApi = {
   testCalendarUrl: (url) => ipcRenderer.invoke(IpcChannel.TestCalendarUrl, url),
   getCalendarState: () => ipcRenderer.invoke(IpcChannel.GetCalendarState),
   refreshCalendars: () => ipcRenderer.invoke(IpcChannel.RefreshCalendars),
-  onCalendarState: (listener) => {
-    // Wrap the listener so the Electron event object never reaches the page.
-    const wrapped = (_event: IpcRendererEvent, state: CalendarState) => listener(state)
-    ipcRenderer.on(IpcChannel.CalendarStateChanged, wrapped)
-    return () => ipcRenderer.removeListener(IpcChannel.CalendarStateChanged, wrapped)
-  },
+  onCalendarState: (listener) =>
+    subscribe<CalendarState>(IpcChannel.CalendarStateChanged, listener),
+  onSettings: (listener) => subscribe<Settings>(IpcChannel.SettingsChanged, listener),
 }
 
 contextBridge.exposeInMainWorld('api', api)

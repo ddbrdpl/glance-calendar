@@ -114,10 +114,20 @@ export function registerIpc(deps: IpcDeps): void {
   handle(IpcChannel.GetCalendarState, z.undefined(), () => calendars.getState())
   handle(IpcChannel.RefreshCalendars, z.undefined(), () => scheduler.runNow())
 
-  // Push every state change to all open windows.
-  calendars.onChange((state: CalendarState) => {
-    for (const window of BrowserWindow.getAllWindows()) {
-      window.webContents.send(IpcChannel.CalendarStateChanged, state)
+  // Push every change to all open windows (widget and settings stay in sync).
+  const broadcast = (channel: IpcChannel, payload: unknown) => {
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channel, payload)
+  }
+  calendars.onChange((state: CalendarState) => broadcast(IpcChannel.CalendarStateChanged, state))
+  let lastCalendars = JSON.stringify(settings.get().calendars)
+  settings.onChange((next) => {
+    broadcast(IpcChannel.SettingsChanged, next)
+    // Names, colors and enabled flags are part of the state; re-parse only when they change
+    // (not, for example, on every saved window position).
+    const current = JSON.stringify(next.calendars)
+    if (current !== lastCalendars) {
+      lastCalendars = current
+      calendars.rebuild()
     }
   })
 }

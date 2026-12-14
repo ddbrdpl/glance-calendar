@@ -1,0 +1,296 @@
+.widget {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.widget--loading {
+  justify-content: center;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.header__weekday {
+  font-size: 22px;
+  font-weight: 650;
+  text-transform: capitalize;
+  letter-spacing: -0.01em;
+}
+
+.header__date {
+  color: var(--text-muted);
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.icon-button:disabled {
+  cursor: default;
+}
+
+.icon--spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Work today */
+.key-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-small);
+  background: var(--success-soft);
+}
+
+.key-card--off {
+  background: var(--surface-raised);
+}
+
+.key-card__label {
+  color: var(--text-muted);
+}
+
+.key-card__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Next event */
+.next-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: var(--radius-small);
+  background: var(--accent-soft);
+}
+
+.next-card--empty {
+  background: var(--surface-raised);
+}
+
+.next-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.next-card__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.next-card__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.next-card__when {
+  font-variant-numeric: tabular-nums;
+}
+
+.chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Day lists */
+.scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-right: -6px;
+  padding-right: 6px;
+}
+
+.day__title {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.day__empty {
+  margin: 0;
+}
+
+/*
+ * The list owns the columns; each row is a subgrid of it. The time column is
+ * as wide as the longest time in the list ("7:00–15:30" or "10:00 AM–11:30 AM"),
+ * so times line up without a hard-coded width for every locale.
+ */
+.events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 3px max-content 1fr;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+
+.event {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+  padding: 5px 8px 5px 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.event__bar {
+  align-self: stretch;
+  border-radius: 2px;
+}
+
+.event__time {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.event__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.event__title,
+.event__location {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event__location {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.event--past {
+  opacity: 0.45;
+}
+
+.event--current {
+  background: var(--accent-soft);
+}
+
+.event--current .event__title {
+  font-weight: 600;
+}
+
+.event--current .event__time {
+  color: var(--accent);
+}
+
+.event__progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* Empty state */
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.empty p {
+  margin: 4px 0;
+}
+
+.empty__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Status */
+.status {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.status__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status__error {
+  color: var(--warning);
+}
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--warning);
+  color: light-dark(white, #1d1f24);
+  font-weight: 600;
+}

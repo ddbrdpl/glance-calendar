@@ -21,8 +21,9 @@ export const IpcChannel = {
   TestCalendarUrl: 'calendars:test-url',
   GetCalendarState: 'calendar:get-state',
   RefreshCalendars: 'calendar:refresh',
-  /** main → renderer push. */
+  /** main → renderer pushes. */
   CalendarStateChanged: 'calendar:state-changed',
+  SettingsChanged: 'settings:changed',
 } as const
 
 export type IpcChannel = (typeof IpcChannel)[keyof typeof IpcChannel]
@@ -53,4 +54,6 @@ export interface GlanceApi {
   refreshCalendars(): Promise<void>
   /** Subscribes to state pushes; returns an unsubscribe function. */
   onCalendarState(listener: (state: CalendarState) => void): () => void
+  /** Subscribes to settings changes (made in any window); returns an unsubscribe function. */
+  onSettings(listener: (settings: Settings) => void): () => void
 }
