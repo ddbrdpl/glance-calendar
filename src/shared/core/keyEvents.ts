@@ -80,3 +80,20 @@ export function selectKeySchedule(
     events: [...matching].sort((a, b) => eventInterval(a).start - eventInterval(b).start),
   }
 }
+
+/**
+ * Adds keywords typed by the user ("смена, shift") to a list. Keeps the user's
+ * casing for display but ignores entries that only differ in case.
+ */
+export function addKeywords(list: readonly string[], input: string): string[] {
+  const result = [...list]
+  const seen = new Set(normalizeKeywords(list))
+  for (const raw of input.split(',')) {
+    const keyword = raw.trim()
+    const key = normalizeKeywords([keyword])[0]
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    result.push(keyword)
+  }
+  return result
+}

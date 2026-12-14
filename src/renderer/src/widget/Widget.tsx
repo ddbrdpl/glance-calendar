@@ -40,7 +40,10 @@ export function Widget() {
       {state.calendars.length === 0 ? (
         <div className="empty">
           <p className="empty__title">No calendars yet</p>
-          <p className="muted">Open Settings from the tray icon and paste an iCal (.ics) link.</p>
+          <p className="muted">Add an iCal (.ics) link to see your events here.</p>
+          <button className="empty__button" onClick={() => void window.api.openSettings()}>
+            Open settings
+          </button>
         </div>
       ) : (
         <>

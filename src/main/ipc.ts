@@ -11,6 +11,7 @@ import type { RefreshScheduler } from './calendar/scheduler'
 import { logger } from './logger'
 import type { SecretStore } from './settings/secretStore'
 import type { SettingsStore } from './settings/settingsStore'
+import { openSettingsWindow } from './windows/settingsWindow'
 
 export interface IpcDeps {
   appInfo: AppInfo
@@ -74,6 +75,7 @@ export function registerIpc(deps: IpcDeps): void {
   })
 
   handle(IpcChannel.SaveCalendar, CalendarInputSchema, async (input) => {
+    if (deps.appInfo.isDemo && input.url) throw new Error('demo mode: calendars are read-only')
     const id = input.id ?? randomUUID()
     const exists = settings.get().calendars.some((c) => c.id === id)
     if (!exists && input.id) throw new Error('unknown calendar')
@@ -113,6 +115,9 @@ export function registerIpc(deps: IpcDeps): void {
 
   handle(IpcChannel.GetCalendarState, z.undefined(), () => calendars.getState())
   handle(IpcChannel.RefreshCalendars, z.undefined(), () => scheduler.runNow())
+  handle(IpcChannel.OpenSettings, z.undefined(), () => {
+    openSettingsWindow()
+  })
 
   // Push every change to all open windows (widget and settings stay in sync).
   const broadcast = (channel: IpcChannel, payload: unknown) => {

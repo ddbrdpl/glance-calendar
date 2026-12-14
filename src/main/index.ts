@@ -13,6 +13,7 @@ import { resourcePath, userDataPaths } from './paths'
 import { electronCipher } from './settings/electronCipher'
 import { SecretStore } from './settings/secretStore'
 import { SettingsStore } from './settings/settingsStore'
+import { openSettingsWindow } from './windows/settingsWindow'
 import { createWidgetWindow } from './windows/widgetWindow'
 
 const flags = parseLaunchFlags(process.argv)
@@ -22,6 +23,9 @@ const flags = parseLaunchFlags(process.argv)
 if (flags.demo) {
   app.setPath('userData', `${app.getPath('userData')}-demo`)
 }
+// Development only: point the app at a throw-away profile, e.g. for end-to-end checks.
+const devUserData = process.env['GLANCE_USER_DATA']
+if (devUserData && !app.isPackaged) app.setPath('userData', devUserData)
 
 /**
  * Composition root: the only place that creates services and wires them
@@ -55,6 +59,8 @@ async function bootstrap(): Promise<void> {
 
   await calendars.init()
   createWidgetWindow()
+  // First launch: nothing to show yet, so take the user straight to setup.
+  if (settings.get().calendars.length === 0) openSettingsWindow()
   void scheduler.start()
 
   // After sleep the data may be hours old; refresh right away.

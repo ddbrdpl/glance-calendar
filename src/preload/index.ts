@@ -21,6 +21,7 @@ const api: GlanceApi = {
   testCalendarUrl: (url) => ipcRenderer.invoke(IpcChannel.TestCalendarUrl, url),
   getCalendarState: () => ipcRenderer.invoke(IpcChannel.GetCalendarState),
   refreshCalendars: () => ipcRenderer.invoke(IpcChannel.RefreshCalendars),
+  openSettings: () => ipcRenderer.invoke(IpcChannel.OpenSettings),
   onCalendarState: (listener) =>
     subscribe<CalendarState>(IpcChannel.CalendarStateChanged, listener),
   onSettings: (listener) => subscribe<Settings>(IpcChannel.SettingsChanged, listener),

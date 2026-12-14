@@ -1,14 +1,6 @@
-import type { CalendarState, FetchErrorKind } from '@shared/calendarState'
+import type { CalendarState } from '@shared/calendarState'
 import { formatUpdatedAt } from '@shared/format'
-
-const ERROR_TEXT: Record<FetchErrorKind, string> = {
-  network: 'no connection',
-  timeout: 'timed out',
-  http: 'server error',
-  'not-ics': 'not an iCal link',
-  'too-large': 'file too large',
-  'no-url': 'link missing',
-}
+import { ERROR_TEXT } from '../ui/errorText'
 
 interface Props {
   state: CalendarState

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { CalendarState } from '@shared/calendarState'
+import type { AppInfo, SettingsView } from '@shared/ipc-contract'
 import type { Settings } from '@shared/settings'
 
 /**
@@ -41,6 +42,36 @@ export function useSettings(): Settings | null {
     () => window.api.getSettings().then((view) => view.settings),
     window.api.onSettings,
   )
+}
+
+/**
+ * Settings plus masked links and the encryption status, for the settings screen.
+ * Any settings push triggers a re-fetch, because masked links are not part of the push.
+ */
+export function useSettingsView(): [SettingsView | null, (view: SettingsView) => void] {
+  const [view, setView] = useState<SettingsView | null>(null)
+  useEffect(() => {
+    let active = true
+    const load = () =>
+      void window.api.getSettings().then((next) => {
+        if (active) setView(next)
+      })
+    load()
+    const unsubscribe = window.api.onSettings(load)
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [])
+  return [view, setView]
+}
+
+export function useAppInfo(): AppInfo | null {
+  const [info, setInfo] = useState<AppInfo | null>(null)
+  useEffect(() => {
+    void window.api.getAppInfo().then(setInfo)
+  }, [])
+  return info
 }
 
 /** The UI locale. Until i18n lands this follows the system language. */
