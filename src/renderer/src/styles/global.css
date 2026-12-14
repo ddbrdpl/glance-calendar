@@ -19,3 +19,11 @@ body {
 .muted {
   opacity: 0.6;
 }
+
+.past {
+  opacity: 0.45;
+}
+
+.current {
+  font-weight: 600;
+}

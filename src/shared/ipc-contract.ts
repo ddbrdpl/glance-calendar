@@ -4,11 +4,25 @@
  * - `IpcChannel` lists every channel name, so main and preload never use string literals.
  * - `GlanceApi` is the exact surface the preload script exposes on `window.api`.
  *
+ * Calendar URLs travel renderer → main only (when the user pastes one). Main never
+ * sends a URL back; the renderer sees a masked form such as `calendar.google.com/…`.
+ *
  * Nothing in this file may import Electron or Node: it is compiled for the renderer too.
  */
+import type { CalendarState, SecretProtection, TestUrlResult } from './calendarState'
+import type { CalendarInput, Settings, SettingsPatch } from './settings'
 
 export const IpcChannel = {
   GetAppInfo: 'app:get-info',
+  GetSettings: 'settings:get',
+  UpdateSettings: 'settings:update',
+  SaveCalendar: 'calendars:save',
+  RemoveCalendar: 'calendars:remove',
+  TestCalendarUrl: 'calendars:test-url',
+  GetCalendarState: 'calendar:get-state',
+  RefreshCalendars: 'calendar:refresh',
+  /** main → renderer push. */
+  CalendarStateChanged: 'calendar:state-changed',
 } as const
 
 export type IpcChannel = (typeof IpcChannel)[keyof typeof IpcChannel]
@@ -16,10 +30,27 @@ export type IpcChannel = (typeof IpcChannel)[keyof typeof IpcChannel]
 export interface AppInfo {
   version: string
   platform: string
-  /** True when started with `--demo`: bundled demo calendar, isolated user data, no network. */
+  /** True when started with `--demo`: bundled demo calendars, isolated user data, no network. */
   isDemo: boolean
+}
+
+export interface SettingsView {
+  settings: Settings
+  /** calendarId → masked URL, e.g. `calendar.google.com/…`. */
+  maskedUrls: Record<string, string>
+  secretProtection: SecretProtection
 }
 
 export interface GlanceApi {
   getAppInfo(): Promise<AppInfo>
+  getSettings(): Promise<SettingsView>
+  updateSettings(patch: SettingsPatch): Promise<SettingsView>
+  /** Adds or edits a calendar. Returns its id. */
+  saveCalendar(input: CalendarInput): Promise<string>
+  removeCalendar(id: string): Promise<void>
+  testCalendarUrl(url: string): Promise<TestUrlResult>
+  getCalendarState(): Promise<CalendarState>
+  refreshCalendars(): Promise<void>
+  /** Subscribes to state pushes; returns an unsubscribe function. */
+  onCalendarState(listener: (state: CalendarState) => void): () => void
 }
