@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { TestUrlResult } from '@shared/calendarState'
 import { CALENDAR_COLORS } from '@shared/palette'
 import { CalendarUrlSchema } from '@shared/settings'
-import { ERROR_TEXT } from '../ui/errorText'
 
 interface Props {
   /** With an id: edit that calendar. Without: add a new one. */
@@ -20,6 +20,7 @@ type Check = { state: 'idle' } | { state: 'checking' } | { state: 'done'; result
  * the user sees why and may still save (e.g. while offline).
  */
 export function CalendarForm({ initial, maskedUrl, onDone, canCancel = true }: Props) {
+  const { t } = useTranslation()
   const isNew = initial.id === undefined
   const [name, setName] = useState(initial.name)
   const [color, setColor] = useState(initial.color)
@@ -43,9 +44,9 @@ export function CalendarForm({ initial, maskedUrl, onDone, canCancel = true }: P
 
   const save = async (force: boolean) => {
     setError(null)
-    if (!name.trim()) return setError('Please enter a name.')
-    if (needsUrl) return setError('Please paste the calendar link.')
-    if (!urlValid) return setError('This does not look like a web link.')
+    if (!name.trim()) return setError(t('form.needName'))
+    if (needsUrl) return setError(t('form.needLink'))
+    if (!urlValid) return setError(t('form.badLink'))
 
     if (trimmedUrl && !force) {
       const result = check.state === 'done' ? check.result : await runCheck()
@@ -63,7 +64,7 @@ export function CalendarForm({ initial, maskedUrl, onDone, canCancel = true }: P
       })
       onDone()
     } catch {
-      setError('Could not save the calendar. Please try again.')
+      setError(t('form.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -77,13 +78,13 @@ export function CalendarForm({ initial, maskedUrl, onDone, canCancel = true }: P
   return (
     <form className="calendar-form" onSubmit={onSubmit} noValidate>
       <label className="field" htmlFor={`${fieldId}-url`}>
-        <span className="field__label">{isNew ? 'iCal link' : 'Replace link (optional)'}</span>
+        <span className="field__label">{isNew ? t('form.link') : t('form.replaceLink')}</span>
         <input
           id={`${fieldId}-url`}
           className="input"
           type="url"
           value={url}
-          placeholder={maskedUrl ?? 'https://… or webcal://…'}
+          placeholder={maskedUrl ?? t('form.linkPlaceholder')}
           autoComplete="off"
           spellCheck={false}
           autoFocus={isNew}
@@ -93,31 +94,31 @@ export function CalendarForm({ initial, maskedUrl, onDone, canCancel = true }: P
           }}
         />
       </label>
-      {!urlValid && <p className="field__error">This does not look like a web link.</p>}
-      {check.state === 'checking' && <p className="muted">Checking the link…</p>}
+      {!urlValid && <p className="field__error">{t('form.badLink')}</p>}
+      {check.state === 'checking' && <p className="muted">{t('form.checking')}</p>}
       {check.state === 'done' &&
         (check.result.ok ? (
-          <p className="field__ok">Link works: {check.result.eventCount} events found.</p>
+          <p className="field__ok">{t('form.linkWorks', { count: check.result.eventCount })}</p>
         ) : (
           <p className="field__error">
-            Could not load this link: {ERROR_TEXT[check.result.error]}.
+            {t('form.linkFailed', { reason: t(`error.${check.result.error}`) })}
           </p>
         ))}
 
       <label className="field" htmlFor={`${fieldId}-name`}>
-        <span className="field__label">Name</span>
+        <span className="field__label">{t('form.name')}</span>
         <input
           id={`${fieldId}-name`}
           className="input"
           value={name}
           maxLength={60}
-          placeholder="Work, Family…"
+          placeholder={t('form.namePlaceholder')}
           onChange={(e) => setName(e.target.value)}
         />
       </label>
 
       <fieldset className="field">
-        <legend className="field__label">Color</legend>
+        <legend className="field__label">{t('form.color')}</legend>
         <div className="swatches">
           {CALENDAR_COLORS.map((c) => (
             <label key={c} className="swatch" style={{ background: c }} title={c}>
@@ -139,12 +140,12 @@ export function CalendarForm({ initial, maskedUrl, onDone, canCancel = true }: P
       <div className="form-actions">
         {canCancel && (
           <button type="button" className="button button--ghost" onClick={onDone}>
-            Cancel
+            {t('form.cancel')}
           </button>
         )}
         {trimmedUrl && urlValid && check.state === 'idle' && (
           <button type="button" className="button button--ghost" onClick={() => void runCheck()}>
-            Test link
+            {t('form.test')}
           </button>
         )}
         {checkFailed ? (
@@ -154,7 +155,7 @@ export function CalendarForm({ initial, maskedUrl, onDone, canCancel = true }: P
             disabled={saving}
             onClick={() => void save(true)}
           >
-            Save anyway
+            {t('form.saveAnyway')}
           </button>
         ) : (
           <button
@@ -162,7 +163,7 @@ export function CalendarForm({ initial, maskedUrl, onDone, canCancel = true }: P
             className="button button--primary"
             disabled={saving || check.state === 'checking'}
           >
-            {isNew ? 'Add calendar' : 'Save'}
+            {isNew ? t('settings.addCalendar') : t('form.save')}
           </button>
         )}
       </div>

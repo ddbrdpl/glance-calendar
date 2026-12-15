@@ -10,13 +10,14 @@ import { demoSource, networkSource } from './calendar/sources'
 import { applyDemoSettings } from './demo'
 import { registerIpc } from './ipc'
 import { parseLaunchFlags } from './launchFlags'
+import { Localization } from './localization'
 import { logger } from './logger'
 import { resourcePath, userDataPaths } from './paths'
 import { electronCipher } from './settings/electronCipher'
 import { SecretStore } from './settings/secretStore'
 import { SettingsStore } from './settings/settingsStore'
 import { createTray } from './tray'
-import { openSettingsWindow } from './windows/settingsWindow'
+import { openSettingsWindow, updateSettingsTitle } from './windows/settingsWindow'
 import { WidgetController } from './windows/widgetController'
 import { loadWin32Desktop } from './windows/win32Desktop'
 
@@ -69,6 +70,9 @@ async function bootstrap(): Promise<void> {
   })
   const autoLaunch = new AutoLaunch(app.isPackaged && !flags.demo)
 
+  const localization = new Localization(settings)
+  settings.onChange(() => updateSettingsTitle(localization))
+
   // One switch for everything: web pages (prefers-color-scheme), native menus and title bars.
   const applyTheme = () => {
     nativeTheme.themeSource = settings.get().theme
@@ -85,15 +89,16 @@ async function bootstrap(): Promise<void> {
     fetchFn,
     windowModes,
     autoLaunch,
+    localization,
   })
 
   await calendars.init()
   const controller = new WidgetController({ settings, support: windowModes, win32 })
   widget = controller
   controller.open()
-  createTray({ widget: controller, calendars, scheduler, autoLaunch })
+  createTray({ widget: controller, calendars, scheduler, autoLaunch, localization, settings })
   // First launch: nothing to show yet, so take the user straight to setup.
-  if (settings.get().calendars.length === 0) openSettingsWindow()
+  if (settings.get().calendars.length === 0) openSettingsWindow(localization)
   void scheduler.start()
 
   // After sleep the data may be hours old; refresh right away.

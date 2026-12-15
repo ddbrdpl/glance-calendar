@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import type { SettingsView } from '@shared/ipc-contract'
-import { WINDOW_MODES, type SettingsPatch, type WindowMode } from '@shared/settings'
-import { effectiveMode, needsMoveMode, type UnsupportedReason } from '@shared/windowMode'
+import { LANGUAGES, WINDOW_MODES, type Settings, type SettingsPatch } from '@shared/settings'
+import { effectiveMode, needsMoveMode } from '@shared/windowMode'
 
 interface Props {
   view: SettingsView
@@ -9,38 +10,22 @@ interface Props {
   onAutoLaunch: (enabled: boolean) => Promise<void>
 }
 
-const MODE_TEXT: Record<WindowMode, string> = {
-  desktop: 'On desktop',
-  onTop: 'Always on top',
-  normal: 'Normal window',
-}
-
-const UNSUPPORTED_TEXT: Record<UnsupportedReason, string> = {
-  wayland:
-    'Wayland does not let apps choose their place among other windows, so the widget is a normal window here. On an X11 session all modes are available.',
-  'native-unavailable':
-    'Desktop mode could not be started on this computer, so the widget is a normal window.',
-}
+const LANGUAGE_NAMES = { en: 'English', ru: 'Русский', cs: 'Čeština' } as const
 
 const INTERVALS = [5, 15, 30, 60, 120, 360, 720, 1440]
 
-function intervalLabel(minutes: number): string {
-  if (minutes < 60) return `Every ${minutes} minutes`
-  const hours = minutes / 60
-  return hours === 1 ? 'Every hour' : `Every ${hours} hours`
-}
-
 export function GeneralSection({ view, platform, onChange, onAutoLaunch }: Props) {
+  const { t } = useTranslation()
   const { settings, windowModes, autoLaunch } = view
   const mode = effectiveMode(settings.windowMode, windowModes)
   const unsupported = WINDOW_MODES.map((m) => windowModes[m]).find((reason) => reason !== null)
 
   return (
     <section className="section">
-      <h2>General</h2>
+      <h2>{t('general.title')}</h2>
 
       <label className="row">
-        <span>Refresh</span>
+        <span>{t('general.refresh')}</span>
         <select
           className="input"
           value={settings.refreshMinutes}
@@ -48,14 +33,16 @@ export function GeneralSection({ view, platform, onChange, onAutoLaunch }: Props
         >
           {INTERVALS.map((m) => (
             <option key={m} value={m}>
-              {intervalLabel(m)}
+              {m < 60
+                ? t('general.everyMinutes', { count: m })
+                : t('general.everyHours', { count: m / 60 })}
             </option>
           ))}
         </select>
       </label>
 
       <div className="row">
-        <span id="mode-label">Widget window</span>
+        <span id="mode-label">{t('general.window')}</span>
         <div className="segmented" role="radiogroup" aria-labelledby="mode-label">
           {WINDOW_MODES.map((m) => (
             <button
@@ -66,23 +53,18 @@ export function GeneralSection({ view, platform, onChange, onAutoLaunch }: Props
               disabled={windowModes[m] !== null}
               onClick={() => void onChange({ windowMode: m })}
             >
-              {MODE_TEXT[m]}
+              {t(`general.mode.${m}`)}
             </button>
           ))}
         </div>
       </div>
-      {unsupported && <p className="notice">{UNSUPPORTED_TEXT[unsupported]}</p>}
-      {needsMoveMode(mode, platform) && (
-        <p className="notice">
-          On the desktop the widget may not react to the mouse. To move it, choose “Move widget” in
-          the tray menu.
-        </p>
-      )}
+      {unsupported && <p className="notice">{t(`general.unsupported.${unsupported}`)}</p>}
+      {needsMoveMode(mode, platform) && <p className="notice">{t('general.moveHint')}</p>}
 
       <div className="row">
         <span>
-          Start at login
-          {!autoLaunch.supported && <span className="muted"> (installed app only)</span>}
+          {t('general.startAtLogin')}
+          {!autoLaunch.supported && <span className="muted"> {t('general.installedOnly')}</span>}
         </span>
         <label className="switch">
           <input
@@ -90,14 +72,30 @@ export function GeneralSection({ view, platform, onChange, onAutoLaunch }: Props
             checked={autoLaunch.enabled}
             disabled={!autoLaunch.supported}
             onChange={(e) => void onAutoLaunch(e.target.checked)}
-            aria-label="Start at login"
+            aria-label={t('general.startAtLogin')}
           />
           <span />
         </label>
       </div>
 
+      <label className="row">
+        <span>{t('general.language')}</span>
+        <select
+          className="input"
+          value={settings.language}
+          onChange={(e) => void onChange({ language: e.target.value as Settings['language'] })}
+        >
+          {/* Each language is named in itself, so it can be found from any other one. */}
+          {LANGUAGES.map((language) => (
+            <option key={language} value={language}>
+              {language === 'system' ? t('general.systemLanguage') : LANGUAGE_NAMES[language]}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <div className="row">
-        <span id="theme-label">Theme</span>
+        <span id="theme-label">{t('general.theme')}</span>
         <div className="segmented" role="radiogroup" aria-labelledby="theme-label">
           {(['system', 'light', 'dark'] as const).map((theme) => (
             <button
@@ -107,7 +105,7 @@ export function GeneralSection({ view, platform, onChange, onAutoLaunch }: Props
               className={settings.theme === theme ? 'is-active' : ''}
               onClick={() => void onChange({ theme })}
             >
-              {theme === 'system' ? 'System' : theme === 'light' ? 'Light' : 'Dark'}
+              {t(`general.${theme}`)}
             </button>
           ))}
         </div>

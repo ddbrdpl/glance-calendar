@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { SettingsView } from '@shared/ipc-contract'
 import { pickNextColor } from '@shared/palette'
 import type { CalendarConfig } from '@shared/settings'
@@ -13,11 +14,12 @@ interface Props {
 type Editing = null | { mode: 'add' } | { mode: 'edit'; calendar: CalendarConfig }
 
 export function CalendarsSection({ view, isDemo }: Props) {
+  const { t } = useTranslation()
   const { calendars } = view.settings
   const [editing, setEditing] = useState<Editing>(calendars.length === 0 ? { mode: 'add' } : null)
 
   const remove = async (calendar: CalendarConfig) => {
-    if (!confirm(`Remove "${calendar.name}"? Its link and cached events will be deleted.`)) return
+    if (!confirm(t('settings.confirmRemove', { name: calendar.name }))) return
     await window.api.removeCalendar(calendar.id)
   }
 
@@ -26,13 +28,9 @@ export function CalendarsSection({ view, isDemo }: Props) {
 
   return (
     <section className="section">
-      <h2>Calendars</h2>
+      <h2>{t('settings.calendars')}</h2>
 
-      {isDemo && (
-        <p className="notice">
-          Demo mode: calendars come from bundled sample files and cannot be added or changed.
-        </p>
-      )}
+      {isDemo && <p className="notice">{t('settings.demoNotice')}</p>}
       <ProtectionWarning protection={view.secretProtection} />
 
       {calendars.length > 0 && (
@@ -53,16 +51,16 @@ export function CalendarsSection({ view, isDemo }: Props) {
                   <span className="calendar-row__name">{calendar.name}</span>
                   <span className="calendar-row__url muted">
                     {view.maskedUrls[calendar.id] ??
-                      (isDemo ? 'bundled demo file' : 'link missing')}
+                      (isDemo ? t('settings.demoFile') : t('settings.linkMissing'))}
                   </span>
                 </span>
-                <label className="switch" title={calendar.enabled ? 'Shown' : 'Hidden'}>
+                <label className="switch">
                   <input
                     type="checkbox"
                     checked={calendar.enabled}
                     disabled={isDemo}
                     onChange={() => void toggle(calendar)}
-                    aria-label={`Show ${calendar.name}`}
+                    aria-label={t('settings.show', { name: calendar.name })}
                   />
                   <span />
                 </label>
@@ -72,13 +70,13 @@ export function CalendarsSection({ view, isDemo }: Props) {
                       className="button button--ghost"
                       onClick={() => setEditing({ mode: 'edit', calendar })}
                     >
-                      Edit
+                      {t('settings.edit')}
                     </button>
                     <button
                       className="button button--ghost button--danger"
                       onClick={() => void remove(calendar)}
                     >
-                      Remove
+                      {t('settings.remove')}
                     </button>
                   </>
                 )}
@@ -101,7 +99,7 @@ export function CalendarsSection({ view, isDemo }: Props) {
           />
         ) : (
           <button className="button" onClick={() => setEditing({ mode: 'add' })}>
-            + Add calendar
+            + {t('settings.addCalendar')}
           </button>
         ))}
 
@@ -111,42 +109,29 @@ export function CalendarsSection({ view, isDemo }: Props) {
 }
 
 function ProtectionWarning({ protection }: { protection: SettingsView['secretProtection'] }) {
+  const { t } = useTranslation()
   if (protection === 'os') return null
   return (
     <div className="warning" role="alert">
-      <strong>Calendar links are stored without encryption.</strong>{' '}
-      {protection === 'basic_text'
-        ? 'No system keyring was found (on Linux this needs GNOME Keyring or KWallet), so anyone with access to your user folder can read them. Install a keyring and restart the app to protect them.'
-        : 'Your system does not provide encryption for app data, so anyone with access to your user folder can read them.'}
+      <strong>{t('protection.title')}</strong> {t(`protection.${protection}`)}
     </div>
   )
 }
 
 function LinkHelp() {
+  const { t } = useTranslation()
   return (
     <details className="help">
-      <summary>Where do I find my iCal link?</summary>
+      <summary>{t('help.title')}</summary>
       <dl>
         <dt>Google Calendar</dt>
-        <dd>
-          On the web: Settings → your calendar under “Settings for my calendars” → “Integrate
-          calendar” → <em>Secret address in iCal format</em>.
-        </dd>
+        <dd>{t('help.google')}</dd>
         <dt>Outlook.com / Microsoft 365</dt>
-        <dd>
-          Settings → Calendar → Shared calendars → <em>Publish a calendar</em> → choose a calendar
-          and “Can view all details” → Publish → copy the <em>ICS</em> link.
-        </dd>
+        <dd>{t('help.outlook')}</dd>
         <dt>iCloud</dt>
-        <dd>
-          In the Calendar app or on iCloud.com: share the calendar, turn on <em>Public Calendar</em>
-          , and copy the link (it starts with webcal://).
-        </dd>
+        <dd>{t('help.icloud')}</dd>
       </dl>
-      <p className="muted">
-        Anyone who has such a link can read the calendar. Glance Calendar keeps it on this computer
-        only.
-      </p>
+      <p className="muted">{t('help.privacy')}</p>
     </details>
   )
 }

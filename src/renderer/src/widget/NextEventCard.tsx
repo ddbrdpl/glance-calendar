@@ -1,6 +1,7 @@
 import { addDays, toLocalDate } from '@shared/core/time'
 import type { CalendarEvent } from '@shared/core/types'
 import { formatCountdown, formatTime, formatTimeRange, formatWeekdayTime } from '@shared/format'
+import { useTranslation } from 'react-i18next'
 
 interface Props {
   event: CalendarEvent | null
@@ -9,39 +10,43 @@ interface Props {
   locale: string
 }
 
-function whenLabel(start: number, end: number, now: number, locale: string): string {
-  const day = toLocalDate(start)
-  const today = toLocalDate(now)
-  if (day === today) return formatTimeRange({ start, end }, locale)
-  if (day === addDays(today, 1)) return `Tomorrow, ${formatTime(start, locale)}`
-  return formatWeekdayTime(start, locale)
-}
-
 export function NextEventCard({ event, color, now, locale }: Props) {
+  const { t } = useTranslation()
+
   if (!event || event.timing.kind !== 'timed') {
     return (
-      <section className="next-card next-card--empty" aria-label="Next event">
-        <span className="next-card__label">Next</span>
-        <span className="muted">No upcoming events</span>
+      <section className="next-card next-card--empty" aria-label={t('widget.next')}>
+        <span className="next-card__label">{t('widget.next')}</span>
+        <span className="muted">{t('widget.noUpcoming')}</span>
       </section>
     )
   }
 
-  const { start, end } = event.timing
+  const { start } = event.timing
   const countdown = formatCountdown(start - now, locale)
 
+  const day = toLocalDate(start)
+  const today = toLocalDate(now)
+  let when = formatWeekdayTime(start, locale)
+  if (day === today) when = formatTimeRange(event.timing, locale)
+  else if (day === addDays(today, 1)) {
+    when = t('widget.tomorrowAt', { time: formatTime(start, locale) })
+  }
+
   return (
-    <section className="next-card" aria-label="Next event">
+    <section className="next-card" aria-label={t('widget.next')}>
       <div className="next-card__top">
-        <span className="next-card__label">Next</span>
-        <span className="chip">{countdown ? `in ${countdown}` : 'now'}</span>
+        <span className="next-card__label">{t('widget.next')}</span>
+        <span className="chip">
+          {countdown ? t('common.in', { duration: countdown }) : t('common.now')}
+        </span>
       </div>
       <div className="next-card__title">
         <span className="dot" style={{ background: color }} />
-        {event.title || '(No title)'}
+        {event.title || t('common.noTitle')}
       </div>
       <div className="next-card__when muted">
-        {whenLabel(start, end, now, locale)}
+        {when}
         {event.location && ` · ${event.location}`}
       </div>
     </section>

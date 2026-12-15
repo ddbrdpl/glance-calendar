@@ -1,0 +1,133 @@
+{
+  "common": {
+    "loading": "Načítání…",
+    "noTitle": "(Bez názvu)",
+    "refresh": "Obnovit",
+    "settings": "Nastavení",
+    "allDay": "Celý den",
+    "now": "teď",
+    "in": "za {{duration}}"
+  },
+  "widget": {
+    "today": "Dnes",
+    "tomorrow": "Zítra",
+    "nothingToday": "Dnes nic",
+    "nothingTomorrow": "Zítra nic",
+    "from": "od {{time}}",
+    "until": "do {{time}}",
+    "next": "Další událost",
+    "noUpcoming": "Žádné nadcházející události",
+    "tomorrowAt": "Zítra, {{time}}",
+    "workToday": "Práce dnes",
+    "dayOff": "Volno",
+    "noCalendars": "Zatím žádné kalendáře",
+    "noCalendarsHint": "Přidejte odkaz iCal (.ics) a uvidíte zde své události.",
+    "openSettings": "Otevřít nastavení",
+    "updated": "Aktualizováno: {{time}}",
+    "notLoaded": "Zatím nenačteno",
+    "offline": "Offline"
+  },
+  "error": {
+    "network": "bez připojení",
+    "timeout": "vypršel časový limit",
+    "http": "server požadavek odmítl",
+    "not-ics": "toto není odkaz iCal (.ics)",
+    "too-large": "soubor je příliš velký",
+    "no-url": "chybí odkaz"
+  },
+  "settings": {
+    "welcome": "Vítejte v Glance Calendar",
+    "welcomeText": "Začněte přidáním kalendáře: vložte jeho tajnou adresu iCal (.ics). Widget kalendář pouze čte a odkaz zůstává v tomto počítači.",
+    "demoMode": "ukázkový režim",
+    "calendars": "Kalendáře",
+    "demoNotice": "Ukázkový režim: kalendáře pocházejí z přiložených souborů a nelze je přidávat ani měnit.",
+    "demoFile": "přiložená ukázka",
+    "linkMissing": "chybí odkaz",
+    "show": "Zobrazit „{{name}}“",
+    "edit": "Upravit",
+    "remove": "Odebrat",
+    "confirmRemove": "Odebrat „{{name}}“? Odkaz i uložené události budou smazány.",
+    "addCalendar": "Přidat kalendář"
+  },
+  "protection": {
+    "title": "Odkazy na kalendáře jsou uloženy bez šifrování.",
+    "basic_text": "Nebyla nalezena systémová klíčenka, takže odkazy si může přečíst kdokoli s přístupem k vaší uživatelské složce. Nainstalujte GNOME Keyring nebo KWallet, restartujte aplikaci a vložte odkazy znovu.",
+    "unavailable": "Systém neposkytuje šifrování dat aplikací, takže odkazy si může přečíst kdokoli s přístupem k vaší uživatelské složce."
+  },
+  "help": {
+    "title": "Kde najdu odkaz iCal?",
+    "google": "Na webu: Nastavení → váš kalendář v části „Nastavení mých kalendářů“ → „Integrace kalendáře“ → „Tajná adresa ve formátu iCal“.",
+    "outlook": "Na webu: Nastavení → Kalendář → Sdílené kalendáře → „Publikovat kalendář“ → vyberte kalendář a zobrazení všech podrobností → Publikovat → zkopírujte odkaz ICS.",
+    "icloud": "V aplikaci Kalendář nebo na iCloud.com: nasdílejte kalendář, zapněte „Veřejný kalendář“ a zkopírujte odkaz (začíná webcal://).",
+    "privacy": "Kdokoli s tímto odkazem může kalendář číst. Glance Calendar ho uchovává pouze v tomto počítači."
+  },
+  "form": {
+    "link": "Odkaz iCal",
+    "replaceLink": "Nahradit odkaz (nepovinné)",
+    "linkPlaceholder": "https://… nebo webcal://…",
+    "name": "Název",
+    "namePlaceholder": "Práce, Rodina…",
+    "color": "Barva",
+    "checking": "Kontrola odkazu…",
+    "linkWorks_one": "Odkaz funguje: nalezena {{count}} událost.",
+    "linkWorks_few": "Odkaz funguje: nalezeny {{count}} události.",
+    "linkWorks_many": "Odkaz funguje: nalezeno {{count}} události.",
+    "linkWorks_other": "Odkaz funguje: nalezeno {{count}} událostí.",
+    "linkFailed": "Odkaz se nepodařilo načíst: {{reason}}.",
+    "cancel": "Zrušit",
+    "test": "Otestovat odkaz",
+    "save": "Uložit",
+    "saveAnyway": "Přesto uložit",
+    "needName": "Zadejte název.",
+    "needLink": "Vložte odkaz na kalendář.",
+    "badLink": "Toto nevypadá jako webový odkaz.",
+    "saveFailed": "Kalendář se nepodařilo uložit. Zkuste to znovu."
+  },
+  "keywords": {
+    "title": "Pracovní rozvrh",
+    "hint": "Události, jejichž název obsahuje některé z těchto slov, se zobrazí jako „Práce dnes: 7:00–17:00“. Ve dnech bez nich widget ukáže „Volno“. Necháte-li pole prázdné, blok se skryje.",
+    "example": "např. směna",
+    "add": "Přidat…",
+    "addLabel": "Přidat klíčové slovo",
+    "remove": "Odebrat „{{keyword}}“"
+  },
+  "general": {
+    "title": "Obecné",
+    "refresh": "Aktualizace",
+    "everyMinutes_one": "Každou minutu",
+    "everyMinutes_few": "Každé {{count}} minuty",
+    "everyMinutes_many": "Každých {{count}} minuty",
+    "everyMinutes_other": "Každých {{count}} minut",
+    "everyHours_one": "Každou hodinu",
+    "everyHours_few": "Každé {{count}} hodiny",
+    "everyHours_many": "Každých {{count}} hodiny",
+    "everyHours_other": "Každých {{count}} hodin",
+    "window": "Okno widgetu",
+    "mode": {
+      "desktop": "Na ploše",
+      "onTop": "Vždy nahoře",
+      "normal": "Běžné okno"
+    },
+    "unsupported": {
+      "wayland": "Wayland nedovoluje aplikacím zvolit si místo mezi ostatními okny, proto je zde widget běžným oknem. V relaci X11 jsou dostupné všechny režimy.",
+      "native-unavailable": "Režim na ploše se v tomto počítači nepodařilo spustit, proto je widget běžným oknem."
+    },
+    "moveHint": "Na ploše nemusí widget reagovat na myš. Chcete-li ho přesunout, zvolte „Přesunout widget“ v nabídce ikony v oznamovací oblasti.",
+    "startAtLogin": "Spouštět po přihlášení",
+    "installedOnly": "(jen v nainstalované aplikaci)",
+    "language": "Jazyk",
+    "systemLanguage": "Podle systému",
+    "theme": "Motiv",
+    "system": "Podle systému",
+    "light": "Světlý",
+    "dark": "Tmavý"
+  },
+  "tray": {
+    "show": "Zobrazit widget",
+    "hide": "Skrýt widget",
+    "move": "Přesunout widget",
+    "refresh": "Obnovit nyní",
+    "settings": "Nastavení…",
+    "quit": "Ukončit"
+  }
+}

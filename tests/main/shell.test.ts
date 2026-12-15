@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
+import { createI18n } from '../../src/shared/i18n'
 import { desktopEntry } from '../../src/main/desktopEntry'
 import { trayMenu, trayTooltip, type TrayActions } from '../../src/main/trayMenu'
 import { at, timed } from '../helpers'
+
+const { t } = createI18n('en')
 
 const actions = (): TrayActions => ({
   toggleWidget: vi.fn(),
@@ -19,7 +22,7 @@ const state = {
   autoLaunch: { supported: true, enabled: false },
 }
 const labels = (s: Partial<typeof state>) =>
-  trayMenu({ ...state, ...s }, actions()).flatMap((i) => i.label ?? [])
+  trayMenu({ ...state, ...s }, actions(), t).flatMap((i) => i.label ?? [])
 
 describe('trayMenu', () => {
   it('reflects the widget visibility', () => {
@@ -33,7 +36,11 @@ describe('trayMenu', () => {
   })
 
   it('disables start at login when it is not supported', () => {
-    const menu = trayMenu({ ...state, autoLaunch: { supported: false, enabled: false } }, actions())
+    const menu = trayMenu(
+      { ...state, autoLaunch: { supported: false, enabled: false } },
+      actions(),
+      t,
+    )
     expect(menu.find((i) => i.label === 'Start at login')?.enabled).toBe(false)
   })
 })
@@ -44,13 +51,19 @@ describe('trayTooltip', () => {
 
   it('shows the next event with a countdown', () => {
     const events = [timed('Stand-up', '2026-03-10T09:00', '2026-03-10T09:15')]
-    expect(trayTooltip({ ...calendar, events }, now, 'en')).toBe('Stand-up in 12m')
+    expect(trayTooltip({ ...calendar, events }, now, 'en', t)).toBe('Stand-up in 12m')
+  })
+
+  it('is translated', () => {
+    const events = [timed('Планёрка', '2026-03-10T09:00', '2026-03-10T09:15')]
+    const tooltip = trayTooltip({ ...calendar, events }, now, 'ru', createI18n('ru').t)
+    expect(tooltip).toBe('Планёрка через 12 мин')
   })
 
   it('falls back to the app name and shortens long titles', () => {
-    expect(trayTooltip(calendar, now, 'en')).toBe('Glance Calendar')
+    expect(trayTooltip(calendar, now, 'en', t)).toBe('Glance Calendar')
     const events = [timed('x'.repeat(300), '2026-03-10T09:00', '2026-03-10T09:15')]
-    expect(trayTooltip({ ...calendar, events }, now, 'en').length).toBeLessThan(127)
+    expect(trayTooltip({ ...calendar, events }, now, 'en', t).length).toBeLessThan(127)
   })
 })
 

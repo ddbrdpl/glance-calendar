@@ -2,6 +2,8 @@ import type { AgendaItem } from '@shared/core/agenda'
 import { eventInterval } from '@shared/core/time'
 import type { LocalDate } from '@shared/core/types'
 import { eventTimeLabel, type EventTimeLabel } from '@shared/format'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 
 interface Props {
   title: string
@@ -13,16 +15,16 @@ interface Props {
   emptyText: string
 }
 
-function timeText(label: EventTimeLabel): string {
+function timeText(label: EventTimeLabel, t: TFunction): string {
   switch (label.kind) {
     case 'allDay':
-      return 'All day'
+      return t('common.allDay')
     case 'range':
       return label.text
     case 'from':
-      return `from ${label.time}`
+      return t('widget.from', { time: label.time })
     case 'until':
-      return `until ${label.time}`
+      return t('widget.until', { time: label.time })
   }
 }
 
@@ -34,6 +36,7 @@ function progress(item: AgendaItem, now: number): number {
 }
 
 export function DaySection({ title, day, items, colors, now, locale, emptyText }: Props) {
+  const { t } = useTranslation()
   return (
     <section className="day" aria-label={title}>
       <h2 className="day__title">{title}</h2>
@@ -48,10 +51,10 @@ export function DaySection({ title, day, items, colors, now, locale, emptyText }
                 style={{ background: colors.get(item.event.calendarId) }}
               />
               <span className="event__time">
-                {timeText(eventTimeLabel(item.event, day, locale))}
+                {timeText(eventTimeLabel(item.event, day, locale), t)}
               </span>
               <span className="event__body">
-                <span className="event__title">{item.event.title || '(No title)'}</span>
+                <span className="event__title">{item.event.title || t('common.noTitle')}</span>
                 {item.event.location && (
                   <span className="event__location">{item.event.location}</span>
                 )}

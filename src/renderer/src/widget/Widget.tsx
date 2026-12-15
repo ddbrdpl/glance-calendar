@@ -1,8 +1,11 @@
 import { buildAgenda } from '@shared/core/agenda'
 import { selectKeySchedule } from '@shared/core/keyEvents'
 import { addDays, toLocalDate } from '@shared/core/time'
+import type { Settings } from '@shared/settings'
 import { useMemo } from 'react'
-import { useCalendarState, useLocale, useSettings } from '../hooks/useBridge'
+import { useTranslation } from 'react-i18next'
+import { useCalendarState } from '../hooks/useBridge'
+import { useLocale } from '../hooks/useLocale'
 import { useNow } from '../hooks/useNow'
 import { DaySection } from './DaySection'
 import { Header } from './Header'
@@ -15,9 +18,9 @@ import './widget.css'
  * The widget screen. All decisions about *what* to show come from the pure
  * functions in shared/core; components only decide *how* it looks.
  */
-export function Widget() {
+export function Widget({ settings }: { settings: Settings }) {
+  const { t } = useTranslation()
   const state = useCalendarState()
-  const settings = useSettings()
   const now = useNow()
   const locale = useLocale()
 
@@ -26,7 +29,7 @@ export function Widget() {
     [state?.calendars],
   )
 
-  if (!state || !settings) return <div className="widget widget--loading">Loading…</div>
+  if (!state) return <div className="widget widget--loading">{t('common.loading')}</div>
 
   const today = toLocalDate(now)
   const agenda = buildAgenda(state.events, now)
@@ -45,10 +48,10 @@ export function Widget() {
 
       {state.calendars.length === 0 ? (
         <div className="empty">
-          <p className="empty__title">No calendars yet</p>
-          <p className="muted">Add an iCal (.ics) link to see your events here.</p>
+          <p className="empty__title">{t('widget.noCalendars')}</p>
+          <p className="muted">{t('widget.noCalendarsHint')}</p>
           <button className="empty__button" onClick={() => void window.api.openSettings()}>
-            Open settings
+            {t('widget.openSettings')}
           </button>
         </div>
       ) : (
@@ -62,22 +65,22 @@ export function Widget() {
           />
           <div className="scroll">
             <DaySection
-              title="Today"
+              title={t('widget.today')}
               day={today}
               items={agenda.today}
               colors={colors}
               now={now}
               locale={locale}
-              emptyText="Nothing today"
+              emptyText={t('widget.nothingToday')}
             />
             <DaySection
-              title="Tomorrow"
+              title={t('widget.tomorrow')}
               day={addDays(today, 1)}
               items={agenda.tomorrow}
               colors={colors}
               now={now}
               locale={locale}
-              emptyText="Nothing tomorrow"
+              emptyText={t('widget.nothingTomorrow')}
             />
           </div>
         </>

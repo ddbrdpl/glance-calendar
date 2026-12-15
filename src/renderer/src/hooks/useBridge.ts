@@ -73,8 +73,3 @@ export function useAppInfo(): AppInfo | null {
   }, [])
   return info
 }
-
-/** The UI locale. Until i18n lands this follows the system language. */
-export function useLocale(): string {
-  return navigator.language
-}

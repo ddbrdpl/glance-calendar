@@ -10,6 +10,7 @@ import type { CalendarService } from './calendar/calendarService'
 import { FetchError, fetchIcs, maskCalendarUrl, type FetchFn } from './calendar/fetcher'
 import { parseIcs } from './calendar/icsParser'
 import type { RefreshScheduler } from './calendar/scheduler'
+import type { Localization } from './localization'
 import { logger } from './logger'
 import type { SecretStore } from './settings/secretStore'
 import type { SettingsStore } from './settings/settingsStore'
@@ -24,6 +25,7 @@ export interface IpcDeps {
   fetchFn: FetchFn
   windowModes: WindowModeSupport
   autoLaunch: AutoLaunch
+  localization: Localization
 }
 
 /**
@@ -126,7 +128,7 @@ export function registerIpc(deps: IpcDeps): void {
   handle(IpcChannel.GetCalendarState, z.undefined(), () => calendars.getState())
   handle(IpcChannel.RefreshCalendars, z.undefined(), () => scheduler.runNow())
   handle(IpcChannel.OpenSettings, z.undefined(), () => {
-    openSettingsWindow()
+    openSettingsWindow(deps.localization)
   })
   handle(IpcChannel.SetAutoLaunch, z.boolean(), async (enabled) => {
     await deps.autoLaunch.set(enabled)

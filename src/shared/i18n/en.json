@@ -1,0 +1,127 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "noTitle": "(No title)",
+    "refresh": "Refresh",
+    "settings": "Settings",
+    "allDay": "All day",
+    "now": "now",
+    "in": "in {{duration}}"
+  },
+  "widget": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "nothingToday": "Nothing today",
+    "nothingTomorrow": "Nothing tomorrow",
+    "from": "from {{time}}",
+    "until": "until {{time}}",
+    "next": "Next event",
+    "noUpcoming": "No upcoming events",
+    "tomorrowAt": "Tomorrow, {{time}}",
+    "workToday": "Work today",
+    "dayOff": "Day off",
+    "noCalendars": "No calendars yet",
+    "noCalendarsHint": "Add an iCal (.ics) link to see your events here.",
+    "openSettings": "Open settings",
+    "updated": "Updated {{time}}",
+    "notLoaded": "Not loaded yet",
+    "offline": "Offline"
+  },
+  "error": {
+    "network": "no connection",
+    "timeout": "timed out",
+    "http": "the server refused the request",
+    "not-ics": "this is not an iCal (.ics) link",
+    "too-large": "the file is too large",
+    "no-url": "the link is missing"
+  },
+  "settings": {
+    "welcome": "Welcome to Glance Calendar",
+    "welcomeText": "Add a calendar to get started. Paste its secret iCal (.ics) address. The widget only reads the calendar, and the link stays on this computer.",
+    "demoMode": "demo mode",
+    "calendars": "Calendars",
+    "demoNotice": "Demo mode: calendars come from bundled sample files and cannot be added or changed.",
+    "demoFile": "bundled demo file",
+    "linkMissing": "link missing",
+    "show": "Show {{name}}",
+    "edit": "Edit",
+    "remove": "Remove",
+    "confirmRemove": "Remove “{{name}}”? Its link and cached events will be deleted.",
+    "addCalendar": "Add calendar"
+  },
+  "protection": {
+    "title": "Calendar links are stored without encryption.",
+    "basic_text": "No system keyring was found, so anyone with access to your user folder can read the links. Install GNOME Keyring or KWallet, restart the app and paste the links again.",
+    "unavailable": "Your system does not provide encryption for app data, so anyone with access to your user folder can read the links."
+  },
+  "help": {
+    "title": "Where do I find my iCal link?",
+    "google": "On the web: Settings → your calendar under “Settings for my calendars” → “Integrate calendar” → “Secret address in iCal format”.",
+    "outlook": "On the web: Settings → Calendar → Shared calendars → “Publish a calendar” → choose a calendar and “Can view all details” → Publish → copy the ICS link.",
+    "icloud": "In the Calendar app or on iCloud.com: share the calendar, turn on “Public Calendar” and copy the link (it starts with webcal://).",
+    "privacy": "Anyone who has such a link can read the calendar. Glance Calendar keeps it on this computer only."
+  },
+  "form": {
+    "link": "iCal link",
+    "replaceLink": "Replace link (optional)",
+    "linkPlaceholder": "https://… or webcal://…",
+    "name": "Name",
+    "namePlaceholder": "Work, Family…",
+    "color": "Color",
+    "checking": "Checking the link…",
+    "linkWorks_one": "The link works: {{count}} event found.",
+    "linkWorks_other": "The link works: {{count}} events found.",
+    "linkFailed": "Could not load this link: {{reason}}.",
+    "cancel": "Cancel",
+    "test": "Test link",
+    "save": "Save",
+    "saveAnyway": "Save anyway",
+    "needName": "Please enter a name.",
+    "needLink": "Please paste the calendar link.",
+    "badLink": "This does not look like a web link.",
+    "saveFailed": "Could not save the calendar. Please try again."
+  },
+  "keywords": {
+    "title": "Work schedule",
+    "hint": "Events whose title contains one of these words are shown as “Work today: 7:00–17:00”. On days without them the widget says “Day off”. Leave empty to hide the block.",
+    "example": "e.g. shift",
+    "add": "Add…",
+    "addLabel": "Add keyword",
+    "remove": "Remove {{keyword}}"
+  },
+  "general": {
+    "title": "General",
+    "refresh": "Refresh interval",
+    "everyMinutes_one": "Every minute",
+    "everyMinutes_other": "Every {{count}} minutes",
+    "everyHours_one": "Every hour",
+    "everyHours_other": "Every {{count}} hours",
+    "window": "Widget window",
+    "mode": {
+      "desktop": "On desktop",
+      "onTop": "Always on top",
+      "normal": "Normal window"
+    },
+    "unsupported": {
+      "wayland": "Wayland does not let apps choose their place among other windows, so the widget is a normal window here. On an X11 session all modes are available.",
+      "native-unavailable": "Desktop mode could not be started on this computer, so the widget is a normal window."
+    },
+    "moveHint": "On the desktop the widget may not react to the mouse. To move it, choose “Move widget” in the tray menu.",
+    "startAtLogin": "Start at login",
+    "installedOnly": "(installed app only)",
+    "language": "Language",
+    "systemLanguage": "System",
+    "theme": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "tray": {
+    "show": "Show widget",
+    "hide": "Hide widget",
+    "move": "Move widget",
+    "refresh": "Refresh now",
+    "settings": "Settings…",
+    "quit": "Quit"
+  }
+}

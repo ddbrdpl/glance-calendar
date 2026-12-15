@@ -1,10 +1,18 @@
 import { BrowserWindow } from 'electron'
+import type { Localization } from '../localization'
 import { loadRoute, secureWebPreferences } from './common'
 
 let settingsWindow: BrowserWindow | null = null
 
+const title = ({ t }: Localization): string => `Glance Calendar — ${t('common.settings')}`
+
+/** Follows a language change while the window is open. */
+export function updateSettingsTitle(localization: Localization): void {
+  settingsWindow?.setTitle(title(localization))
+}
+
 /** Opens the settings window, or focuses it if it is already open (there is only ever one). */
-export function openSettingsWindow(): BrowserWindow {
+export function openSettingsWindow(localization: Localization): BrowserWindow {
   if (settingsWindow && !settingsWindow.isDestroyed()) {
     if (settingsWindow.isMinimized()) settingsWindow.restore()
     settingsWindow.show()
@@ -18,7 +26,7 @@ export function openSettingsWindow(): BrowserWindow {
     minWidth: 460,
     minHeight: 480,
     show: false,
-    title: 'Glance Calendar — Settings',
+    title: title(localization),
     autoHideMenuBar: true,
     webPreferences: secureWebPreferences(),
   })

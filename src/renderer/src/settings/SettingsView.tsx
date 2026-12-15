@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useAppInfo, useSettingsView } from '../hooks/useBridge'
 import { CalendarsSection } from './CalendarsSection'
 import { GeneralSection } from './GeneralSection'
@@ -10,10 +11,11 @@ import './settings.css'
  * involves checking the link first.
  */
 export function SettingsView() {
+  const { t } = useTranslation()
   const [view, setView] = useSettingsView()
   const info = useAppInfo()
 
-  if (!view || !info) return <div className="settings settings--loading">Loading…</div>
+  if (!view || !info) return <div className="settings settings--loading">{t('common.loading')}</div>
 
   const firstRun = view.settings.calendars.length === 0
   const update = async (patch: Parameters<typeof window.api.updateSettings>[0]) =>
@@ -22,13 +24,8 @@ export function SettingsView() {
   return (
     <div className="settings">
       <header className="settings__header">
-        <h1>{firstRun ? 'Welcome to Glance Calendar' : 'Settings'}</h1>
-        {firstRun && (
-          <p className="muted">
-            Add a calendar to get started. Paste its secret iCal (.ics) address — the widget only
-            reads it, and the link stays encrypted on this computer.
-          </p>
-        )}
+        <h1>{firstRun ? t('settings.welcome') : t('common.settings')}</h1>
+        {firstRun && <p className="muted">{t('settings.welcomeText')}</p>}
       </header>
 
       <CalendarsSection view={view} isDemo={info.isDemo} />
@@ -45,7 +42,7 @@ export function SettingsView() {
 
       <footer className="settings__footer muted">
         Glance Calendar v{info.version}
-        {info.isDemo && ' · demo mode'}
+        {info.isDemo && ` · ${t('settings.demoMode')}`}
       </footer>
     </div>
   )

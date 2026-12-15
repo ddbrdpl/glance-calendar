@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { addKeywords } from '@shared/core/keyEvents'
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 
 /** Tag-style editor for the "key events" keywords. */
 export function KeywordsSection({ keywords, onChange }: Props) {
+  const { t } = useTranslation()
   const [draft, setDraft] = useState('')
 
   const commit = () => {
@@ -27,11 +29,8 @@ export function KeywordsSection({ keywords, onChange }: Props) {
 
   return (
     <section className="section">
-      <h2>Work schedule</h2>
-      <p className="muted">
-        Events whose title contains one of these words are shown as “Work today: 7:00–17:00”. On
-        days without them the widget says “Day off”. Leave empty to hide the block.
-      </p>
+      <h2>{t('keywords.title')}</h2>
+      <p className="muted">{t('keywords.hint')}</p>
       <div className="tags">
         {keywords.map((keyword) => (
           <span key={keyword} className="tag">
@@ -39,7 +38,7 @@ export function KeywordsSection({ keywords, onChange }: Props) {
             <button
               className="tag__remove"
               onClick={() => onChange(keywords.filter((k) => k !== keyword))}
-              aria-label={`Remove ${keyword}`}
+              aria-label={t('keywords.remove', { keyword })}
             >
               ×
             </button>
@@ -48,11 +47,11 @@ export function KeywordsSection({ keywords, onChange }: Props) {
         <input
           className="tags__input"
           value={draft}
-          placeholder={keywords.length === 0 ? 'e.g. shift' : 'Add…'}
+          placeholder={keywords.length === 0 ? t('keywords.example') : t('keywords.add')}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
           onBlur={commit}
-          aria-label="Add keyword"
+          aria-label={t('keywords.addLabel')}
         />
       </div>
     </section>
