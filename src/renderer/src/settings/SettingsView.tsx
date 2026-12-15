@@ -36,7 +36,12 @@ export function SettingsView() {
         keywords={view.settings.keywords}
         onChange={(k) => update({ keywords: k })}
       />
-      <GeneralSection settings={view.settings} onChange={update} />
+      <GeneralSection
+        view={view}
+        platform={info.platform}
+        onChange={update}
+        onAutoLaunch={async (enabled) => setView(await window.api.setAutoLaunch(enabled))}
+      />
 
       <footer className="settings__footer muted">
         Glance Calendar v{info.version}

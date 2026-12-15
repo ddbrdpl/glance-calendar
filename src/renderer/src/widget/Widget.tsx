@@ -35,7 +35,13 @@ export function Widget() {
 
   return (
     <div className="widget">
-      <Header now={now} locale={locale} refreshing={state.refreshing} onRefresh={refresh} />
+      <Header
+        now={now}
+        locale={locale}
+        refreshing={state.refreshing}
+        onRefresh={refresh}
+        onSettings={() => void window.api.openSettings()}
+      />
 
       {state.calendars.length === 0 ? (
         <div className="empty">

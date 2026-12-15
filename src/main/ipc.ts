@@ -4,6 +4,8 @@ import { z } from 'zod'
 import type { CalendarState, TestUrlResult } from '@shared/calendarState'
 import { IpcChannel, type AppInfo, type SettingsView } from '@shared/ipc-contract'
 import { CalendarInputSchema, CalendarUrlSchema, SettingsPatchSchema } from '@shared/settings'
+import type { WindowModeSupport } from '@shared/windowMode'
+import type { AutoLaunch } from './autoLaunch'
 import type { CalendarService } from './calendar/calendarService'
 import { FetchError, fetchIcs, maskCalendarUrl, type FetchFn } from './calendar/fetcher'
 import { parseIcs } from './calendar/icsParser'
@@ -20,6 +22,8 @@ export interface IpcDeps {
   calendars: CalendarService
   scheduler: RefreshScheduler
   fetchFn: FetchFn
+  windowModes: WindowModeSupport
+  autoLaunch: AutoLaunch
 }
 
 /**
@@ -59,7 +63,13 @@ export function registerIpc(deps: IpcDeps): void {
       const url = await secrets.get(calendar.id)
       if (url) maskedUrls[calendar.id] = maskCalendarUrl(url)
     }
-    return { settings: current, maskedUrls, secretProtection: await secrets.protection() }
+    return {
+      settings: current,
+      maskedUrls,
+      secretProtection: await secrets.protection(),
+      windowModes: deps.windowModes,
+      autoLaunch: await deps.autoLaunch.status(),
+    }
   }
 
   handle(IpcChannel.GetAppInfo, z.undefined(), () => deps.appInfo)
@@ -118,12 +128,18 @@ export function registerIpc(deps: IpcDeps): void {
   handle(IpcChannel.OpenSettings, z.undefined(), () => {
     openSettingsWindow()
   })
+  handle(IpcChannel.SetAutoLaunch, z.boolean(), async (enabled) => {
+    await deps.autoLaunch.set(enabled)
+    return settingsView()
+  })
 
   // Push every change to all open windows (widget and settings stay in sync).
   const broadcast = (channel: IpcChannel, payload: unknown) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channel, payload)
   }
   calendars.onChange((state: CalendarState) => broadcast(IpcChannel.CalendarStateChanged, state))
+  // Toggled from the tray: an open settings window re-reads its view on this push.
+  deps.autoLaunch.onChange(() => broadcast(IpcChannel.SettingsChanged, settings.get()))
   let lastCalendars = JSON.stringify(settings.get().calendars)
   settings.onChange((next) => {
     broadcast(IpcChannel.SettingsChanged, next)

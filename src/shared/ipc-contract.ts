@@ -11,6 +11,7 @@
  */
 import type { CalendarState, SecretProtection, TestUrlResult } from './calendarState'
 import type { CalendarInput, Settings, SettingsPatch } from './settings'
+import type { WindowModeSupport } from './windowMode'
 
 export const IpcChannel = {
   GetAppInfo: 'app:get-info',
@@ -22,6 +23,7 @@ export const IpcChannel = {
   GetCalendarState: 'calendar:get-state',
   RefreshCalendars: 'calendar:refresh',
   OpenSettings: 'window:open-settings',
+  SetAutoLaunch: 'app:set-auto-launch',
   /** main → renderer pushes. */
   CalendarStateChanged: 'calendar:state-changed',
   SettingsChanged: 'settings:changed',
@@ -36,11 +38,19 @@ export interface AppInfo {
   isDemo: boolean
 }
 
+/** Start at login, as the operating system reports it. Not supported in dev and demo mode. */
+export interface AutoLaunchStatus {
+  supported: boolean
+  enabled: boolean
+}
+
 export interface SettingsView {
   settings: Settings
   /** calendarId → masked URL, e.g. `calendar.google.com/…`. */
   maskedUrls: Record<string, string>
   secretProtection: SecretProtection
+  windowModes: WindowModeSupport
+  autoLaunch: AutoLaunchStatus
 }
 
 export interface GlanceApi {
@@ -54,6 +64,7 @@ export interface GlanceApi {
   getCalendarState(): Promise<CalendarState>
   refreshCalendars(): Promise<void>
   openSettings(): Promise<void>
+  setAutoLaunch(enabled: boolean): Promise<SettingsView>
   /** Subscribes to state pushes; returns an unsubscribe function. */
   onCalendarState(listener: (state: CalendarState) => void): () => void
   /** Subscribes to settings changes (made in any window); returns an unsubscribe function. */

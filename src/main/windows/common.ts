@@ -21,6 +21,9 @@ export function loadRoute(window: BrowserWindow, route: Route): void {
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (event) => event.preventDefault())
 
+  // Keep the title given to BrowserWindow; the shared index.html would overwrite it.
+  window.on('page-title-updated', (event) => event.preventDefault())
+
   const devServerUrl = process.env['ELECTRON_RENDERER_URL']
   if (devServerUrl) {
     void window.loadURL(`${devServerUrl}#${route}`)

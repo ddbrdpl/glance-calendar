@@ -14,7 +14,6 @@ describe('SettingsSchema', () => {
       language: 'system',
       theme: 'system',
       windowMode: 'desktop',
-      launchAtLogin: false,
     })
   })
 
@@ -29,6 +28,18 @@ describe('SettingsSchema', () => {
     expect(SettingsPatchSchema.safeParse({ theme: 'light' }).success).toBe(true)
     expect(SettingsPatchSchema.safeParse({ calendars: [] }).success).toBe(false)
     expect(SettingsPatchSchema.safeParse({ isAdmin: true }).success).toBe(false)
+  })
+})
+
+describe('SettingsPatchSchema', () => {
+  it('contains only the fields that were sent, so a patch never resets other settings', () => {
+    expect(SettingsPatchSchema.parse({ theme: 'light' })).toEqual({ theme: 'light' })
+    expect(Object.keys(SettingsPatchSchema.parse({ theme: 'light' }))).toEqual(['theme'])
+  })
+
+  it('rejects invalid values instead of replacing them with defaults', () => {
+    expect(SettingsPatchSchema.safeParse({ theme: 'pink' }).success).toBe(false)
+    expect(SettingsPatchSchema.safeParse({ refreshMinutes: 1 }).success).toBe(false)
   })
 })
 

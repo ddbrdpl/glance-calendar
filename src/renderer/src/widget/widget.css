@@ -8,6 +8,14 @@
   border-radius: var(--radius);
   background: var(--surface);
   overflow: hidden;
+  user-select: none;
+  /* The frameless window is dragged by its body; interactive parts opt out below. */
+  -webkit-app-region: drag;
+}
+
+.widget button,
+.scroll {
+  -webkit-app-region: no-drag;
 }
 
 .widget--loading {
@@ -63,6 +71,10 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+.header__actions {
+  display: flex;
 }
 
 /* Work today */

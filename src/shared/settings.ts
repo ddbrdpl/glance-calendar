@@ -4,13 +4,15 @@ import { z } from 'zod'
  * User settings that are NOT secret. Calendar URLs live separately in the
  * encrypted secret store and never appear in this object.
  *
- * Every field has `.catch(default)`: a settings file from an older version or
+ * Every field of the file has `.catch(default)`: a settings file from an older version or
  * with one bad value keeps every other valid setting instead of resetting all.
  */
 
 export const LANGUAGES = ['system', 'en', 'ru', 'cs'] as const
 export const THEMES = ['system', 'light', 'dark'] as const
 export const WINDOW_MODES = ['desktop', 'onTop', 'normal'] as const
+
+export type WindowMode = (typeof WINDOW_MODES)[number]
 
 export const REFRESH_MINUTES = { min: 5, max: 1440, default: 30 } as const
 
@@ -32,29 +34,35 @@ export const WindowBoundsSchema = z.object({
 })
 export type WindowBounds = z.infer<typeof WindowBoundsSchema>
 
+/** Strict rules for the settings the renderer may change. */
+const editable = {
+  keywords: z.array(z.string().max(60)).max(20),
+  refreshMinutes: z.number().int().min(REFRESH_MINUTES.min).max(REFRESH_MINUTES.max),
+  language: z.enum(LANGUAGES),
+  theme: z.enum(THEMES),
+  windowMode: z.enum(WINDOW_MODES),
+}
+
+/** The settings file: forgiving, every invalid or missing field falls back to its default. */
 export const SettingsSchema = z.object({
   calendars: z.array(CalendarConfigSchema).catch([]),
-  keywords: z.array(z.string().max(60)).max(20).catch([]),
-  refreshMinutes: z
-    .number()
-    .int()
-    .min(REFRESH_MINUTES.min)
-    .max(REFRESH_MINUTES.max)
-    .catch(REFRESH_MINUTES.default),
-  language: z.enum(LANGUAGES).catch('system'),
-  theme: z.enum(THEMES).catch('system'),
-  windowMode: z.enum(WINDOW_MODES).catch('desktop'),
-  launchAtLogin: z.boolean().catch(false),
+  keywords: editable.keywords.catch([]),
+  refreshMinutes: editable.refreshMinutes.catch(REFRESH_MINUTES.default),
+  language: editable.language.catch('system'),
+  theme: editable.theme.catch('system'),
+  windowMode: editable.windowMode.catch('desktop'),
   windowBounds: WindowBoundsSchema.optional().catch(undefined),
 })
 export type Settings = z.infer<typeof SettingsSchema>
 
 export const DEFAULT_SETTINGS: Settings = SettingsSchema.parse({})
 
-/** Fields the renderer may change through `settings:update`. Calendars have their own channels. */
-export const SettingsPatchSchema = SettingsSchema.omit({ calendars: true, windowBounds: true })
-  .partial()
-  .strict()
+/**
+ * A change sent by the renderer through `settings:update`: strict, so a bad value is
+ * rejected. Built from the rules without `.catch`, which would silently turn a bad
+ * value into the default. Calendars have their own channels.
+ */
+export const SettingsPatchSchema = z.object(editable).partial().strict()
 export type SettingsPatch = z.infer<typeof SettingsPatchSchema>
 
 /** iCal links are usually https; Apple and Outlook also hand out `webcal://`. */
