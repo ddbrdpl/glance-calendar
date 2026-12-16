@@ -1,0 +1,75 @@
+name: Release
+
+# To release: `npm version minor`, then `git push --follow-tags`.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Tag matches package.json
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::package.json says $version, but the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build (${{ matrix.os }})
+    needs: [version, ci]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        # Each installer is built on its own OS: a .dmg can only be made on macOS.
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The .deb format requires a project homepage.
+      - run: npm run dist -- -c.extraMetadata.homepage="$HOMEPAGE"
+        shell: bash
+        env:
+          HOMEPAGE: ${{ github.server_url }}/${{ github.repository }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.AppImage
+            release/*.deb
+
+  # One job publishes everything, so a release never appears with some platforms missing.
+  publish:
+    name: Publish to GitHub Releases
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Checksums
+        working-directory: installers
+        run: sha256sum * | tee SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" installers/* --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

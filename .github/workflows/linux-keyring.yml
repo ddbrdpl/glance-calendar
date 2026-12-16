@@ -1,0 +1,37 @@
+name: Linux keyring
+
+# Checks on a real Linux system what the settings screen relies on: Electron reports
+# `basic_text` without a keyring (we show a warning) and a real backend with one.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - package-lock.json
+      - scripts/check-keyring.mjs
+      - src/main/settings/electronCipher.ts
+      - .github/workflows/linux-keyring.yml
+
+permissions:
+  contents: read
+
+jobs:
+  keyring:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y dbus gnome-keyring libsecret-1-0 xvfb
+      - name: Without a keyring
+        run: xvfb-run -a npx electron --no-sandbox scripts/check-keyring.mjs basic_text
+      - name: With GNOME Keyring
+        env:
+          XDG_CURRENT_DESKTOP: GNOME
+        run: |
+          dbus-run-session -- bash -euo pipefail -c '
+            echo "test-password" | gnome-keyring-daemon --unlock --components=secrets
+            xvfb-run -a npx electron --no-sandbox scripts/check-keyring.mjs gnome_libsecret
+          '

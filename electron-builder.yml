@@ -1,0 +1,70 @@
+# Installers for Windows, macOS and Linux. Build locally with `npm run dist`.
+appId: com.glance-calendar.app
+productName: Glance Calendar
+copyright: Copyright © 2026 Artyom
+
+directories:
+  buildResources: build
+  output: release
+
+# Only the compiled app; runtime dependencies are added automatically.
+files:
+  - out/**/*
+  - package.json
+
+# Read at runtime through resourcePath() in src/main/paths.ts.
+extraResources:
+  - from: resources/demo
+    to: demo
+  - from: resources/icons
+    to: icons
+    filter: ['*.png']
+
+# The UI has three languages, so the other ~50 Chromium locales are dead weight.
+electronLanguages: [en, en-US, en-GB, ru, cs]
+
+# No spaces in file names: they end up in release download links.
+artifactName: glance-calendar-${version}-${os}-${arch}.${ext}
+
+# Releases are published by .github/workflows/release.yml, not by electron-builder.
+publish: null
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+
+nsis:
+  # Installs for the current user, so no administrator rights are needed.
+  oneClick: true
+  perMachine: false
+  # An update also runs the uninstaller, so user data is kept.
+  deleteAppDataOnUninstall: false
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  # There is no paid Apple certificate. Apple Silicon refuses to run unsigned code,
+  # so the app gets an ad-hoc signature ("-"), which needs no account.
+  identity: '-'
+  # The hardened runtime is only useful with notarization and rejects ad-hoc signed frameworks.
+  hardenedRuntime: false
+  files:
+    # koffi is the Windows-only native module (see win32Desktop.ts).
+    - '!node_modules/koffi'
+    - '!node_modules/@koromix'
+
+linux:
+  category: Office
+  synopsis: Desktop calendar widget for iCal feeds
+  maintainer: Glance Calendar maintainers
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  files:
+    - '!node_modules/koffi'
+    - '!node_modules/@koromix'
