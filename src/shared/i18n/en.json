@@ -57,8 +57,8 @@
   "help": {
     "title": "Where do I find my iCal link?",
     "google": "On the web: Settings → your calendar under “Settings for my calendars” → “Integrate calendar” → “Secret address in iCal format”.",
-    "outlook": "On the web: Settings → Calendar → Shared calendars → “Publish a calendar” → choose a calendar and “Can view all details” → Publish → copy the ICS link.",
-    "icloud": "In the Calendar app or on iCloud.com: share the calendar, turn on “Public Calendar” and copy the link (it starts with webcal://).",
+    "outlook": "On the web: Settings → Calendar → Shared calendars → under “Publish a calendar” choose the calendar and how much detail to show → Publish → copy the ICS link.",
+    "icloud": "On iCloud.com/calendar: open the sharing options of the calendar, turn on “Public Calendar” and choose “Copy”.",
     "privacy": "Anyone who has such a link can read the calendar. Glance Calendar keeps it on this computer only."
   },
   "form": {

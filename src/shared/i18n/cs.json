@@ -56,9 +56,9 @@
   },
   "help": {
     "title": "Kde najdu odkaz iCal?",
-    "google": "Na webu: Nastavení → váš kalendář v části „Nastavení mých kalendářů“ → „Integrace kalendáře“ → „Tajná adresa ve formátu iCal“.",
-    "outlook": "Na webu: Nastavení → Kalendář → Sdílené kalendáře → „Publikovat kalendář“ → vyberte kalendář a zobrazení všech podrobností → Publikovat → zkopírujte odkaz ICS.",
-    "icloud": "V aplikaci Kalendář nebo na iCloud.com: nasdílejte kalendář, zapněte „Veřejný kalendář“ a zkopírujte odkaz (začíná webcal://).",
+    "google": "Na webu: Nastavení → váš kalendář v části „Nastavení mých kalendářů“ → „Integrovat kalendář“ → „Tajná adresa ve formátu iCal“.",
+    "outlook": "Na webu: Nastavení → Kalendář → Sdílené kalendáře → v části „Publikovat kalendář“ vyberte kalendář a míru podrobností → Publikovat → zkopírujte odkaz ICS.",
+    "icloud": "Na iCloud.com/calendar: otevřete možnosti sdílení kalendáře, zapněte „Veřejný kalendář“ a zvolte „Kopírovat“.",
     "privacy": "Kdokoli s tímto odkazem může kalendář číst. Glance Calendar ho uchovává pouze v tomto počítači."
   },
   "form": {
