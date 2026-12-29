@@ -138,6 +138,17 @@ describe('CalendarService', () => {
   })
 })
 
+describe('CalendarService state window', () => {
+  it('reaches back to the start of the month', async () => {
+    const { service } = await setup([calendar('a'), calendar('b')], {
+      a: ics('First of March', '20260301'),
+      b: ics('February', '20260227'),
+    })
+    await service.refresh()
+    expect(titles(service)).toEqual(['First of March'])
+  })
+})
+
 describe('CalendarService.getDay', () => {
   afterEach(() => vi.restoreAllMocks())
   const dayTitles = (service: CalendarService, day: string) =>

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Category } from './core/categories'
 
 /**
  * User settings that are NOT secret. Calendar URLs live separately in the
@@ -23,6 +24,8 @@ export const CalendarConfigSchema = z.object({
   name: z.string().trim().min(1).max(60),
   color: HexColor,
   enabled: z.boolean(),
+  /** For events that no category keyword matches. A bad value must not discard the calendar. */
+  defaultCategoryId: z.string().min(1).optional().catch(undefined),
 })
 export type CalendarConfig = z.infer<typeof CalendarConfigSchema>
 
@@ -34,9 +37,28 @@ export const WindowBoundsSchema = z.object({
 })
 export type WindowBounds = z.infer<typeof WindowBoundsSchema>
 
+const Keywords = z.array(z.string().max(60)).max(20)
+
+export const CategorySchema = z.object({
+  id: z.string().min(1).max(64),
+  name: z.string().trim().min(1).max(40),
+  color: HexColor,
+  keywords: Keywords,
+  inTotals: z.boolean(),
+}) satisfies z.ZodType<Category>
+
 /** Strict rules for the settings the renderer may change. */
 const editable = {
-  keywords: z.array(z.string().max(60)).max(20),
+  keywords: Keywords,
+  /** In priority order. `null`: the starter categories have not been offered yet. */
+  categories: z
+    .array(CategorySchema)
+    .max(20)
+    .refine((list) => new Set(list.map((c) => c.id)).size === list.length, 'duplicate-id')
+    .nullable(),
+  /** The category that also counts the "Work today" events, see `buildCategoryRules`. */
+  scheduleCategoryId: z.string().min(1).nullable(),
+  showHours: z.boolean(),
   refreshMinutes: z.number().int().min(REFRESH_MINUTES.min).max(REFRESH_MINUTES.max),
   language: z.enum(LANGUAGES),
   theme: z.enum(THEMES),
@@ -47,6 +69,9 @@ const editable = {
 export const SettingsSchema = z.object({
   calendars: z.array(CalendarConfigSchema).catch([]),
   keywords: editable.keywords.catch([]),
+  categories: editable.categories.catch(null),
+  scheduleCategoryId: editable.scheduleCategoryId.catch(null),
+  showHours: editable.showHours.catch(true),
   refreshMinutes: editable.refreshMinutes.catch(REFRESH_MINUTES.default),
   language: editable.language.catch('system'),
   theme: editable.theme.catch('system'),

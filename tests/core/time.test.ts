@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, dayInterval, splitDuration, toLocalDate } from '../../src/shared/core/time'
+import {
+  addDays,
+  dayInterval,
+  monthToDate,
+  splitDuration,
+  toLocalDate,
+} from '../../src/shared/core/time'
 import { at } from '../helpers'
 
 describe('time helpers', () => {
@@ -21,6 +27,13 @@ describe('time helpers', () => {
     const { start, end } = dayInterval('2026-03-29')
     expect((end - start) / 3_600_000).toBe(23)
     expect(start).toBe(at('2026-03-29T00:00'))
+  })
+
+  it('covers the month so far', () => {
+    const now = at('2026-12-29T10:30')
+    expect(monthToDate(now)).toEqual({ start: at('2026-12-01T00:00'), end: now })
+    const firstMinute = at('2027-01-01T00:01')
+    expect(monthToDate(firstMinute)).toEqual({ start: at('2027-01-01T00:00'), end: firstMinute })
   })
 
   it('splits durations for a countdown, rounding minutes up', () => {

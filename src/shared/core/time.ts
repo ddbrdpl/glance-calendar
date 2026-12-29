@@ -32,6 +32,11 @@ export function dayInterval(date: LocalDate): Interval {
   return { start: localMidnight(date), end: localMidnight(addDays(date, 1)) }
 }
 
+/** From local midnight on the 1st of the current month up to `now`. */
+export function monthToDate(now: number): Interval {
+  return { start: localMidnight(`${toLocalDate(now).slice(0, 7)}-01`), end: now }
+}
+
 /** The interval an event occupies in the current local time zone. */
 export function eventInterval(event: CalendarEvent): Interval {
   const { timing } = event

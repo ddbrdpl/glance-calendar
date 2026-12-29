@@ -1,6 +1,6 @@
 import type { CalendarState, CalendarStatus, FetchErrorKind } from '@shared/calendarState'
 import { eventsOnDay } from '@shared/core/agenda'
-import { addDays, dayInterval, toLocalDate } from '@shared/core/time'
+import { addDays, dayInterval, monthToDate, toLocalDate } from '@shared/core/time'
 import type { CalendarEvent, LocalDate } from '@shared/core/types'
 import type { CalendarConfig } from '@shared/settings'
 import { logger } from '../logger'
@@ -19,8 +19,9 @@ export interface CalendarServiceDeps {
 }
 
 /**
- * How far around today occurrences are part of the pushed state. Enough for "next event" a
- * couple of weeks out; any other day is expanded on request by `getDay`.
+ * How far around today occurrences are part of the pushed state: back to yesterday or the 1st
+ * of the month, whichever is earlier (for the monthly hours), and ahead far enough for "next
+ * event" a couple of weeks out. Any other day is expanded on request by `getDay`.
  */
 const DAYS_BACK = 1
 const DAYS_AHEAD = 15
@@ -112,9 +113,10 @@ export class CalendarService {
 
   /** Recomputes the state from what is loaded, e.g. after a calendar was renamed. */
   rebuild(): void {
-    const today = toLocalDate(this.now())
+    const now = this.now()
+    const today = toLocalDate(now)
     const window = {
-      start: dayInterval(addDays(today, -DAYS_BACK)).start,
+      start: Math.min(dayInterval(addDays(today, -DAYS_BACK)).start, monthToDate(now).start),
       end: dayInterval(addDays(today, DAYS_AHEAD)).end,
     }
 

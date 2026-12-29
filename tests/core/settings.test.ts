@@ -43,6 +43,26 @@ describe('SettingsPatchSchema', () => {
   })
 })
 
+describe('category settings', () => {
+  const work = { id: 'w', name: 'Work', color: '#4f7cff', keywords: ['shift'], inTotals: true }
+
+  it('accepts a valid patch and rejects bad categories', () => {
+    const accepts = (categories: unknown) => SettingsPatchSchema.safeParse({ categories }).success
+    expect(accepts([work])).toBe(true)
+    expect(accepts([])).toBe(true)
+    expect(accepts([{ ...work, color: 'red' }])).toBe(false)
+    expect(accepts([{ ...work, name: '  ' }])).toBe(false)
+    expect(accepts([work, work])).toBe(false)
+  })
+
+  it('keeps a calendar whose default category is damaged', () => {
+    const calendar = { id: 'a', name: 'A', color: '#112233', enabled: true }
+    const parsed = SettingsSchema.parse({ calendars: [{ ...calendar, defaultCategoryId: 5 }] })
+    expect(parsed.calendars).toHaveLength(1)
+    expect(parsed.calendars[0]?.defaultCategoryId).toBeUndefined()
+  })
+})
+
 describe('CalendarUrlSchema', () => {
   it.each([
     'https://calendar.google.com/calendar/ical/x/basic.ics',
