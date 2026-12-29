@@ -4,11 +4,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A desktop calendar widget for Windows, macOS and Linux. It shows today, tomorrow and the next
-event with a countdown, straight from the iCal (`.ics`) links of Google Calendar, Outlook or
-iCloud. No account, no server, no tracking.
+event with a countdown, and adds up your hours of work or study, straight from the iCal (`.ics`)
+links of Google Calendar, Outlook or iCloud. No account, no server, no tracking.
 
 <p align="center">
-  <img src="docs/demo.gif" width="360" alt="The widget over one day: the current event is highlighted, past ones fade, then the theme and language change">
+  <img src="docs/demo.gif" width="360" alt="The widget over one day: the current event is highlighted, past ones fade, other days open with the arrows, then the theme and language change">
 </p>
 
 ## Features
@@ -18,6 +18,10 @@ iCloud. No account, no server, no tracking.
 - **Next event** with a live countdown.
 - **Work schedule**: choose keywords such as "shift" and the widget answers the morning question,
   "Work today: 7:00–15:30" or "Day off".
+- **Other days**: browse back and forth with the arrows, as far as your calendar goes.
+- **Categories** such as Work, Study and Leisure, set by keywords in the title or per calendar.
+- **Monthly hours**: see how much time each category has taken since the 1st of the month.
+  Overlapping events count once.
 - **Several calendars**, each with its own name and color. Recurring events, exceptions and time
   zones are handled.
 - **Lives on the desktop**: under your windows and still visible after <kbd>Win</kbd>+<kbd>D</kbd>,
@@ -26,9 +30,9 @@ iCloud. No account, no server, no tracking.
 - **Private**: links are encrypted with the operating system's key store and never logged.
 - English, Russian and Czech; light and dark theme; tray menu; start at login.
 
-|              Light              |             Dark              |            Settings            |
-| :-----------------------------: | :---------------------------: | :----------------------------: |
-| ![Light](docs/widget-light.png) | ![Dark](docs/widget-dark.png) | ![Settings](docs/settings.png) |
+|                       Today                        |             Another day             |                       Dark                       |     Categories in settings     |
+| :------------------------------------------------: | :---------------------------------: | :----------------------------------------------: | :----------------------------: |
+| ![Today in the light theme](docs/widget-light.png) | ![Another day](docs/widget-day.png) | ![Today in the dark theme](docs/widget-dark.png) | ![Settings](docs/settings.png) |
 
 All pictures show the built-in demo mode with fictional events.
 
@@ -100,6 +104,20 @@ Calendar** and choose Copy.
 Calendar providers do not update these feeds instantly, so a new event can take a while to appear
 even after a manual refresh.
 
+## Categories and hours
+
+Open the settings and add the suggested categories or your own. For every event the widget checks:
+
+1. the keywords of each category, from the top of the list down; the first one found in the title
+   wins, and upper or lower case does not matter;
+2. otherwise the default category of the event's calendar.
+
+The words under _Work schedule_ can count towards one category too, so you do not enter them twice.
+
+Hours run from the 1st of the month up to now. An event that crosses the start of the month counts
+only from midnight, the current one only up to now. All-day events are left out and breaks are not
+deducted.
+
 ## Platform notes
 
 ### Window modes
@@ -111,8 +129,9 @@ even after a manual refresh.
 | Linux (X11)     | Same; the result depends on the window manager            |      Yes      |  Yes   |
 | Linux (Wayland) | Not possible                                              | Not possible  |  Yes   |
 
-- On macOS and X11 a desktop window may not react to the mouse. To move the widget, choose
-  **Move widget** in the tray menu.
+- On macOS and X11 a desktop window may not react to the mouse, so its buttons, including the day
+  arrows, may not work. To move the widget, choose **Move widget** in the tray menu. To browse days,
+  use another window mode.
 - Wayland does not let apps choose their place among other windows or their position on the screen.
   The widget becomes a normal window, and its position cannot be restored.
 
@@ -174,26 +193,31 @@ flowchart LR
   core -.-> widget
 ```
 
-| Folder            | What is inside                                                               |
-| ----------------- | ---------------------------------------------------------------------------- |
-| `src/shared/core` | What to show: day selection, next event, work schedule. Pure, no Electron    |
-| `src/shared`      | IPC contract, settings schema, formatting, translations                      |
-| `src/main`        | Feeds, cache, encrypted storage, windows, tray. Wired together in `index.ts` |
-| `src/preload`     | The only bridge between the two processes                                    |
-| `src/renderer`    | React interface of the widget and the settings window                        |
-| `resources/demo`  | Fictional calendars for demo mode                                            |
+| Folder            | What is inside                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| `src/shared/core` | What to show: days, next event, work schedule, categories, hours. Pure, no Electron |
+| `src/shared`      | IPC contract, settings schema, formatting, translations                             |
+| `src/main`        | Feeds, cache, encrypted storage, windows, tray. Wired together in `index.ts`        |
+| `src/preload`     | The only bridge between the two processes                                           |
+| `src/renderer`    | React interface of the widget and the settings window                               |
+| `resources/demo`  | Fictional calendars for demo mode                                                   |
 
 Decisions worth knowing:
 
 - **Time is a parameter.** Core functions receive `now` instead of reading the clock, so midnight,
   daylight saving and night shifts are ordinary unit tests.
-- **Raw `.ics` files are cached, not parsed events.** Recurring events are expanded again at every
-  load, so the widget is right even after days offline.
+- **Raw `.ics` files are cached, not a list of events.** Reading a large feed takes about 100 ms and
+  expanding one day of it about 2 ms, so the app keeps the parsed feed in memory and expands
+  whatever day is asked for. That works offline and without a limit on distance.
+- **"Today" is stored as nothing.** The widget remembers a day only when you browse to it; otherwise
+  the day follows from the current time, so there is nothing to update at midnight.
 - **Links travel one way.** The interface can send a link to the main process but only ever gets a
   masked version back.
 - **The Windows desktop mode** makes the desktop window (Progman) the owner of the widget. Windows
   draws a window above its owner, so "Show desktop" does not hide it. It avoids the popular
   WorkerW trick, which depends on undocumented internals.
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Roadmap
 
