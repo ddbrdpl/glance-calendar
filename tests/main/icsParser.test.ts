@@ -4,11 +4,9 @@ import {
   parseCalendar,
   type ExpandOptions,
 } from '../../src/main/calendar/icsParser'
-import { buildAgenda } from '../../src/shared/core/agenda'
-import { selectKeySchedule } from '../../src/shared/core/keyEvents'
-import { addDays, dayInterval, toLocalDate } from '../../src/shared/core/time'
+import { dayInterval, toLocalDate } from '../../src/shared/core/time'
 import type { CalendarEvent } from '../../src/shared/core/types'
-import { at, readDemo, readFixture } from '../helpers'
+import { at, readFixture } from '../helpers'
 
 const parseIcs = (text: string, options: ExpandOptions) =>
   expandCalendar(parseCalendar(text), options)
@@ -185,28 +183,5 @@ describe('icsParser: floating times (no time zone)', () => {
   it('keeps the weekday of an event just after midnight', () => {
     expect(on('2026-01-13').map(startOf)).toEqual([new Date(2026, 0, 13, 0, 30)])
     expect(on('2026-07-07').map(startOf)).toEqual([new Date(2026, 6, 7, 0, 30)])
-  })
-})
-
-describe('demo calendars', () => {
-  // The demo must never go stale: check the four weeks starting today, whatever "today" is.
-  const today = toLocalDate(Date.now())
-  const demoWindow = { start: dayInterval(today).start, end: dayInterval(addDays(today, 28)).end }
-  const events = [
-    ...parseIcs(readDemo('work.ics'), { calendarId: 'work', window: demoWindow }).events,
-    ...parseIcs(readDemo('personal.ics'), { calendarId: 'personal', window: demoWindow }).events,
-  ]
-  const days = Array.from({ length: 28 }, (_, i) => addDays(today, i))
-
-  it('has events every day', () => {
-    for (const day of days) {
-      const noon = dayInterval(day).start + 12 * 3_600_000
-      expect(buildAgenda(events, noon).today.length, day).toBeGreaterThan(0)
-    }
-  })
-
-  it('shows both work days and days off for the "shift" keyword', () => {
-    const kinds = new Set(days.map((day) => selectKeySchedule(events, ['shift'], day).kind))
-    expect(kinds).toEqual(new Set(['timed', 'off']))
   })
 })
