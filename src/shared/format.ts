@@ -35,6 +35,11 @@ export function formatHeaderDate(now: number, locale: string): { weekday: string
   }
 }
 
+/** "yesterday" / "in 3 days", in the words of the language (ru also has "послезавтра"). */
+export function formatRelativeDay(days: number, locale: string): string {
+  return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day')
+}
+
 /**
  * How an event's time reads inside one day's list. An overnight event shows
  * "from 22:00" on its first day and "until 06:00" on the next one.

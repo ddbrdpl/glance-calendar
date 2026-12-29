@@ -3,6 +3,7 @@ import {
   eventTimeLabel,
   formatCountdown,
   formatHeaderDate,
+  formatRelativeDay,
   formatTimeRange,
   formatUpdatedAt,
 } from '../../src/shared/format'
@@ -26,6 +27,16 @@ describe('formatTimeRange', () => {
   it('shows plain times for a range across midnight', () => {
     const night = { start: at('2026-03-10T22:00'), end: at('2026-03-11T06:00') }
     expect(plain(formatTimeRange(night, 'ru'))).toBe('22:00–6:00')
+  })
+})
+
+describe('formatRelativeDay', () => {
+  it('uses words for near days and correct plurals for others', () => {
+    expect(formatRelativeDay(-1, 'ru')).toBe('вчера')
+    expect(formatRelativeDay(3, 'ru')).toBe('через 3 дня')
+    expect(formatRelativeDay(-5, 'ru')).toBe('5 дней назад')
+    expect(formatRelativeDay(1, 'en-GB')).toBe('tomorrow')
+    expect(formatRelativeDay(5, 'cs')).toBe('za 5 dní')
   })
 })
 

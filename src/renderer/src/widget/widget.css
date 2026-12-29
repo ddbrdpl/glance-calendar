@@ -25,10 +25,10 @@
 }
 
 /* Header */
-.header {
+.header__top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .header__weekday {
@@ -39,7 +39,29 @@
 }
 
 .header__date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Fits the button, so the content below does not jump when it appears. */
+  min-height: 20px;
   color: var(--text-muted);
+}
+
+.today-button {
+  padding: 1px 9px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.today-button:hover {
+  background: var(--accent);
+  color: white;
 }
 
 .icon-button {
@@ -241,7 +263,7 @@
   font-size: 12px;
 }
 
-.event--past {
+.day--dim-past .event--past {
   opacity: 0.45;
 }
 

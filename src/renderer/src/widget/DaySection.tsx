@@ -13,6 +13,8 @@ interface Props {
   now: number
   locale: string
   emptyText: string
+  /** Fade finished events. Off when browsing: a whole past day would be hard to read. */
+  dimPast?: boolean
 }
 
 function timeText(label: EventTimeLabel, t: TFunction): string {
@@ -35,10 +37,19 @@ function progress(item: AgendaItem, now: number): number {
   return Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100))
 }
 
-export function DaySection({ title, day, items, colors, now, locale, emptyText }: Props) {
+export function DaySection({
+  title,
+  day,
+  items,
+  colors,
+  now,
+  locale,
+  emptyText,
+  dimPast = true,
+}: Props) {
   const { t } = useTranslation()
   return (
-    <section className="day" aria-label={title}>
+    <section className={dimPast ? 'day day--dim-past' : 'day'} aria-label={title}>
       <h2 className="day__title">{title}</h2>
       {items.length === 0 ? (
         <p className="day__empty muted">{emptyText}</p>
