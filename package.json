@@ -1,7 +1,7 @@
 {
   "name": "glance-calendar",
   "productName": "Glance Calendar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A cross-platform desktop calendar widget that reads iCal (.ics) feeds.",
   "license": "MIT",
   "author": "Artyom",

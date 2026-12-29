@@ -10,6 +10,7 @@
  * Nothing in this file may import Electron or Node: it is compiled for the renderer too.
  */
 import type { CalendarState, SecretProtection, TestUrlResult } from './calendarState'
+import type { CalendarEvent, LocalDate } from './core/types'
 import type { CalendarInput, Settings, SettingsPatch } from './settings'
 import type { WindowModeSupport } from './windowMode'
 
@@ -21,6 +22,7 @@ export const IpcChannel = {
   RemoveCalendar: 'calendars:remove',
   TestCalendarUrl: 'calendars:test-url',
   GetCalendarState: 'calendar:get-state',
+  GetDay: 'calendar:get-day',
   RefreshCalendars: 'calendar:refresh',
   OpenSettings: 'window:open-settings',
   SetAutoLaunch: 'app:set-auto-launch',
@@ -62,6 +64,8 @@ export interface GlanceApi {
   removeCalendar(id: string): Promise<void>
   testCalendarUrl(url: string): Promise<TestUrlResult>
   getCalendarState(): Promise<CalendarState>
+  /** Events of any local day, however far from today. Reads loaded data; never downloads. */
+  getDay(day: LocalDate): Promise<CalendarEvent[]>
   refreshCalendars(): Promise<void>
   openSettings(): Promise<void>
   setAutoLaunch(enabled: boolean): Promise<SettingsView>

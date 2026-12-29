@@ -13,19 +13,25 @@
     "tomorrow": "Tomorrow",
     "nothingToday": "Nothing today",
     "nothingTomorrow": "Nothing tomorrow",
+    "nothingThatDay": "No events",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
     "from": "from {{time}}",
     "until": "until {{time}}",
     "next": "Next event",
     "noUpcoming": "No upcoming events",
     "tomorrowAt": "Tomorrow, {{time}}",
     "workToday": "Work today",
+    "work": "Work",
     "dayOff": "Day off",
     "noCalendars": "No calendars yet",
     "noCalendarsHint": "Add an iCal (.ics) link to see your events here.",
     "openSettings": "Open settings",
     "updated": "Updated {{time}}",
     "notLoaded": "Not loaded yet",
-    "offline": "Offline"
+    "offline": "Offline",
+    "categoriesHint": "New: event categories and monthly hours",
+    "setUp": "Set up"
   },
   "error": {
     "network": "no connection",
@@ -87,7 +93,37 @@
     "example": "e.g. shift",
     "add": "Add…",
     "addLabel": "Add keyword",
-    "remove": "Remove {{keyword}}"
+    "remove": "Remove {{keyword}}",
+    "category": "Also count these events in"
+  },
+  "categories": {
+    "title": "Categories",
+    "hint": "An event gets the first category in this list whose keyword appears in its title.",
+    "offer": "Sort events into categories to color them and to see how many hours each one takes. Start with these and change them any time:",
+    "starter": {
+      "work": "Work",
+      "study": "Study",
+      "leisure": "Leisure"
+    },
+    "addStarter": "Add categories",
+    "notNow": "Not now",
+    "add": "Add category",
+    "keywords": "Keywords in the title",
+    "keywordsExample": "e.g. lecture, seminar",
+    "noKeywords": "no keywords",
+    "moveUp": "Move “{{name}}” up",
+    "confirmRemove": "Remove the category “{{name}}”? Events stay in the calendar.",
+    "saveFailed": "Could not save the category. Please try again.",
+    "calendarDefaults": "Default category of a calendar",
+    "calendarDefaultsHint": "For events that match no keyword.",
+    "none": "No category",
+    "notLinked": "Do not count"
+  },
+  "hours": {
+    "title": "Monthly hours",
+    "show": "Show hours in the widget",
+    "categories": "Categories to show",
+    "since": "Since {{date}}:"
   },
   "general": {
     "title": "General",
@@ -106,7 +142,7 @@
       "wayland": "Wayland does not let apps choose their place among other windows, so the widget is a normal window here. On an X11 session all modes are available.",
       "native-unavailable": "Desktop mode could not be started on this computer, so the widget is a normal window."
     },
-    "moveHint": "On the desktop the widget may not react to the mouse. To move it, choose “Move widget” in the tray menu.",
+    "moveHint": "On the desktop the widget may not react to the mouse, so its buttons may not work. To move it, choose “Move widget” in the tray menu. To browse days, use another window mode.",
     "startAtLogin": "Start at login",
     "installedOnly": "(installed app only)",
     "language": "Language",

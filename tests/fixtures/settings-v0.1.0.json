@@ -1,0 +1,22 @@
+{
+  "calendars": [
+    {
+      "id": "3f0c1b52-7a7e-4a7b-9c50-0d8b6a3f1e11",
+      "name": "Work",
+      "color": "#4f7cff",
+      "enabled": true
+    },
+    {
+      "id": "a9d2e6c4-1f3b-4e0a-8b7d-5c6f7a8b9c22",
+      "name": "Личный",
+      "color": "#2fb47c",
+      "enabled": false
+    }
+  ],
+  "keywords": ["Смена", "shift"],
+  "refreshMinutes": 60,
+  "language": "ru",
+  "theme": "dark",
+  "windowMode": "onTop",
+  "windowBounds": { "x": 1200, "y": 40, "width": 360, "height": 560 }
+}

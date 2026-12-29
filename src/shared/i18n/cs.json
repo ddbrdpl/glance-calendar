@@ -13,19 +13,25 @@
     "tomorrow": "Zítra",
     "nothingToday": "Dnes nic",
     "nothingTomorrow": "Zítra nic",
+    "nothingThatDay": "Žádné události",
+    "previousDay": "Předchozí den",
+    "nextDay": "Následující den",
     "from": "od {{time}}",
     "until": "do {{time}}",
     "next": "Další událost",
     "noUpcoming": "Žádné nadcházející události",
     "tomorrowAt": "Zítra, {{time}}",
     "workToday": "Práce dnes",
+    "work": "Práce",
     "dayOff": "Volno",
     "noCalendars": "Zatím žádné kalendáře",
     "noCalendarsHint": "Přidejte odkaz iCal (.ics) a uvidíte zde své události.",
     "openSettings": "Otevřít nastavení",
     "updated": "Aktualizováno: {{time}}",
     "notLoaded": "Zatím nenačteno",
-    "offline": "Offline"
+    "offline": "Offline",
+    "categoriesHint": "Nové: kategorie událostí a hodiny za měsíc",
+    "setUp": "Nastavit"
   },
   "error": {
     "network": "bez připojení",
@@ -89,7 +95,37 @@
     "example": "např. směna",
     "add": "Přidat…",
     "addLabel": "Přidat klíčové slovo",
-    "remove": "Odebrat „{{keyword}}“"
+    "remove": "Odebrat „{{keyword}}“",
+    "category": "Započítat tyto události do kategorie"
+  },
+  "categories": {
+    "title": "Kategorie",
+    "hint": "Událost dostane první kategorii ze seznamu, jejíž klíčové slovo je v názvu události.",
+    "offer": "Rozdělte události do kategorií: budou mít vlastní barvy a widget spočítá hodiny. Začněte s těmito, změnit je můžete kdykoli:",
+    "starter": {
+      "work": "Práce",
+      "study": "Studium",
+      "leisure": "Volný čas"
+    },
+    "addStarter": "Přidat kategorie",
+    "notNow": "Teď ne",
+    "add": "Přidat kategorii",
+    "keywords": "Klíčová slova v názvu",
+    "keywordsExample": "např. přednáška, seminář",
+    "noKeywords": "žádná klíčová slova",
+    "moveUp": "Posunout „{{name}}“ výš",
+    "confirmRemove": "Odebrat kategorii „{{name}}“? Události v kalendáři zůstanou.",
+    "saveFailed": "Kategorii se nepodařilo uložit. Zkuste to znovu.",
+    "calendarDefaults": "Výchozí kategorie kalendáře",
+    "calendarDefaultsHint": "Pro události, kterým neodpovídá žádné klíčové slovo.",
+    "none": "Bez kategorie",
+    "notLinked": "Nezapočítávat"
+  },
+  "hours": {
+    "title": "Hodiny za měsíc",
+    "show": "Zobrazovat součet hodin",
+    "categories": "Které kategorie zobrazit",
+    "since": "Od {{date}}:"
   },
   "general": {
     "title": "Obecné",
@@ -112,7 +148,7 @@
       "wayland": "Wayland nedovoluje aplikacím zvolit si místo mezi ostatními okny, proto je zde widget běžným oknem. V relaci X11 jsou dostupné všechny režimy.",
       "native-unavailable": "Režim na ploše se v tomto počítači nepodařilo spustit, proto je widget běžným oknem."
     },
-    "moveHint": "Na ploše nemusí widget reagovat na myš. Chcete-li ho přesunout, zvolte „Přesunout widget“ v nabídce ikony v oznamovací oblasti.",
+    "moveHint": "Na ploše nemusí widget reagovat na myš, takže jeho tlačítka nemusí fungovat. Chcete-li ho přesunout, zvolte „Přesunout widget“ v nabídce ikony v oznamovací oblasti. Chcete-li listovat dny, zvolte jiný režim okna.",
     "startAtLogin": "Spouštět po přihlášení",
     "installedOnly": "(jen v nainstalované aplikaci)",
     "language": "Jazyk",

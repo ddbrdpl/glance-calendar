@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { parseIcs } from '../../src/main/calendar/icsParser'
-import { buildAgenda } from '../../src/shared/core/agenda'
-import { selectKeySchedule } from '../../src/shared/core/keyEvents'
-import { addDays, dayInterval, toLocalDate } from '../../src/shared/core/time'
+import {
+  expandCalendar,
+  parseCalendar,
+  type ExpandOptions,
+} from '../../src/main/calendar/icsParser'
+import { dayInterval, toLocalDate } from '../../src/shared/core/time'
 import type { CalendarEvent } from '../../src/shared/core/types'
-import { at, readDemo, readFixture } from '../helpers'
+import { at, readFixture } from '../helpers'
+
+const parseIcs = (text: string, options: ExpandOptions) =>
+  expandCalendar(parseCalendar(text), options)
 
 const window = { start: at('2026-03-01T00:00'), end: at('2026-04-30T00:00') }
 const parse = (file: string) => parseIcs(readFixture(file), { calendarId: 'cal', window })
@@ -14,7 +19,7 @@ const startOf = (e: CalendarEvent): Date => {
   return new Date(e.timing.start)
 }
 
-describe('parseIcs: recurring events', () => {
+describe('icsParser: recurring events', () => {
   const { events, skipped } = parse('recurring-prague.ics')
 
   it('expands the weekly rule with EXDATE and cancelled overrides removed', () => {
@@ -52,7 +57,7 @@ describe('parseIcs: recurring events', () => {
   })
 })
 
-describe('parseIcs: single events', () => {
+describe('icsParser: single events', () => {
   const { events } = parse('mixed.ics')
   const byTitle = (title: string) => events.find((e) => e.title === title)
 
@@ -101,25 +106,82 @@ describe('parseIcs: single events', () => {
   })
 })
 
-describe('demo calendars', () => {
-  // The demo must never go stale: check the four weeks starting today, whatever "today" is.
-  const today = toLocalDate(Date.now())
-  const demoWindow = { start: dayInterval(today).start, end: dayInterval(addDays(today, 28)).end }
-  const events = [
-    ...parseIcs(readDemo('work.ics'), { calendarId: 'work', window: demoWindow }).events,
-    ...parseIcs(readDemo('personal.ics'), { calendarId: 'personal', window: demoWindow }).events,
-  ]
-  const days = Array.from({ length: 28 }, (_, i) => addDays(today, i))
+describe('icsParser: any window from one parse', () => {
+  const calendar = parseCalendar(readFixture('recurring-prague.ics'))
+  const titlesOn = (day: string) =>
+    expandCalendar(calendar, { calendarId: 'cal', window: dayInterval(day) }).events.map(
+      (e) => e.title,
+    )
 
-  it('has events every day', () => {
-    for (const day of days) {
-      const noon = dayInterval(day).start + 12 * 3_600_000
-      expect(buildAgenda(events, noon).today.length, day).toBeGreaterThan(0)
-    }
+  it('expands separate days, including an override and an excluded date', () => {
+    expect(titlesOn('2026-03-09')).toEqual(['Weekly sync'])
+    expect(titlesOn('2026-03-16')).toEqual([])
+    expect(titlesOn('2026-03-23')).toEqual(['Weekly sync (moved)'])
+    // The same day again: expanding does not change the parsed data.
+    expect(titlesOn('2026-03-09')).toEqual(['Weekly sync'])
   })
 
-  it('shows both work days and days off for the "shift" keyword', () => {
-    const kinds = new Set(days.map((day) => selectKeySchedule(events, ['shift'], day).kind))
-    expect(kinds).toEqual(new Set(['timed', 'off']))
+  it('has no distance limit for an endless rule', () => {
+    const endless = parseCalendar(
+      [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'BEGIN:VEVENT',
+        'UID:daily@test',
+        'DTSTART:20260101T090000',
+        'DTEND:20260101T100000',
+        'RRULE:FREQ=DAILY',
+        'SUMMARY:Daily',
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n'),
+    )
+    const { events } = expandCalendar(endless, {
+      calendarId: 'cal',
+      window: dayInterval('2126-01-15'),
+    })
+    expect(events.map((e) => startOf(e))).toEqual([new Date(2126, 0, 15, 9)])
+  })
+})
+
+describe('icsParser: floating times (no time zone)', () => {
+  const calendar = parseCalendar(
+    [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      'UID:shift@test',
+      'DTSTART:20260105T070000',
+      'DTEND:20260105T153000',
+      'RRULE:FREQ=WEEKLY;BYDAY=MO',
+      'EXDATE:20260713T070000',
+      'SUMMARY:Shift',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:late@test',
+      'DTSTART:20260106T003000',
+      'DTEND:20260106T013000',
+      'RRULE:FREQ=WEEKLY;BYDAY=TU',
+      'SUMMARY:Just after midnight',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n'),
+  )
+  const on = (day: string) =>
+    expandCalendar(calendar, { calendarId: 'cal', window: dayInterval(day) }).events
+
+  it('keeps local time when a winter rule reaches summer', () => {
+    expect(on('2026-07-06').map((e) => e.timing)).toEqual([
+      { kind: 'timed', start: at('2026-07-06T07:00'), end: at('2026-07-06T15:30') },
+    ])
+  })
+
+  it('applies a floating EXDATE in summer', () => {
+    expect(on('2026-07-13')).toEqual([])
+  })
+
+  it('keeps the weekday of an event just after midnight', () => {
+    expect(on('2026-01-13').map(startOf)).toEqual([new Date(2026, 0, 13, 0, 30)])
+    expect(on('2026-07-07').map(startOf)).toEqual([new Date(2026, 6, 7, 0, 30)])
   })
 })

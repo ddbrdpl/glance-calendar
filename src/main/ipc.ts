@@ -3,12 +3,14 @@ import { BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { z } from 'zod'
 import type { CalendarState, TestUrlResult } from '@shared/calendarState'
 import { IpcChannel, type AppInfo, type SettingsView } from '@shared/ipc-contract'
+import { LocalDateSchema } from '@shared/localDateSchema'
 import { CalendarInputSchema, CalendarUrlSchema, SettingsPatchSchema } from '@shared/settings'
+import { applyCalendarInput, applySettingsPatch } from '@shared/settingsUpdates'
 import type { WindowModeSupport } from '@shared/windowMode'
 import type { AutoLaunch } from './autoLaunch'
 import type { CalendarService } from './calendar/calendarService'
 import { FetchError, fetchIcs, maskCalendarUrl, type FetchFn } from './calendar/fetcher'
-import { parseIcs } from './calendar/icsParser'
+import { expandCalendar, parseCalendar } from './calendar/icsParser'
 import type { RefreshScheduler } from './calendar/scheduler'
 import type { Localization } from './localization'
 import { logger } from './logger'
@@ -79,9 +81,7 @@ export function registerIpc(deps: IpcDeps): void {
 
   handle(IpcChannel.UpdateSettings, SettingsPatchSchema, async (patch) => {
     const before = settings.get().refreshMinutes
-    // zod's partial() types absent keys as `undefined`; drop them so they don't overwrite values.
-    const defined = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined))
-    await settings.update((s) => ({ ...s, ...defined }))
+    await settings.update((s) => applySettingsPatch(s, patch))
     if (settings.get().refreshMinutes !== before) scheduler.reschedule()
     return settingsView()
   })
@@ -94,15 +94,7 @@ export function registerIpc(deps: IpcDeps): void {
     if (!exists && !input.url) throw new Error('url required for a new calendar')
 
     if (input.url) await secrets.set(id, input.url)
-    await settings.update((s) => {
-      const entry = { id, name: input.name, color: input.color, enabled: input.enabled }
-      return {
-        ...s,
-        calendars: exists
-          ? s.calendars.map((c) => (c.id === id ? entry : c))
-          : [...s.calendars, entry],
-      }
-    })
+    await settings.update((s) => applyCalendarInput(s, id, input))
     if (input.url || !exists) void calendars.refreshCalendar(id)
     else calendars.rebuild()
     return id
@@ -119,13 +111,15 @@ export function registerIpc(deps: IpcDeps): void {
       const ics = await fetchIcs(url, { fetchFn: deps.fetchFn })
       const now = Date.now()
       const window = { start: now - 365 * 86_400_000, end: now + 365 * 86_400_000 }
-      return { ok: true, eventCount: parseIcs(ics, { calendarId: 'test', window }).events.length }
+      const { events } = expandCalendar(parseCalendar(ics), { calendarId: 'test', window })
+      return { ok: true, eventCount: events.length }
     } catch (error) {
       return { ok: false, error: error instanceof FetchError ? error.kind : 'network' }
     }
   })
 
   handle(IpcChannel.GetCalendarState, z.undefined(), () => calendars.getState())
+  handle(IpcChannel.GetDay, LocalDateSchema, (day) => calendars.getDay(day))
   handle(IpcChannel.RefreshCalendars, z.undefined(), () => scheduler.runNow())
   handle(IpcChannel.OpenSettings, z.undefined(), () => {
     openSettingsWindow(deps.localization)

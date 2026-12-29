@@ -48,16 +48,24 @@ export function findNextEvent(events: readonly CalendarEvent[], now: number): Ca
   return next
 }
 
+/** One day's list: its events with their status at `now`. */
+export function buildDay(
+  events: readonly CalendarEvent[],
+  day: LocalDate,
+  now: number,
+): AgendaItem[] {
+  return eventsOnDay(events, day).map((event) => ({ event, status: statusAt(event, now) }))
+}
+
 /**
- * Everything the widget shows, computed from a flat list of events and the
+ * Everything the widget shows for today, computed from a flat list of events and the
  * current time. Pure: the caller passes `now`, which keeps it trivial to test.
  */
 export function buildAgenda(events: readonly CalendarEvent[], now: number): Agenda {
   const today = toLocalDate(now)
-  const withStatus = (e: CalendarEvent): AgendaItem => ({ event: e, status: statusAt(e, now) })
   return {
-    today: eventsOnDay(events, today).map(withStatus),
-    tomorrow: eventsOnDay(events, addDays(today, 1)).map(withStatus),
+    today: buildDay(events, today, now),
+    tomorrow: buildDay(events, addDays(today, 1), now),
     next: findNextEvent(events, now),
   }
 }

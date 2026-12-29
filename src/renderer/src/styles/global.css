@@ -12,6 +12,7 @@
   --text-muted: light-dark(#6b7080, #9aa0b0);
   --accent: light-dark(#3a64f0, #7c9cff);
   --accent-soft: light-dark(rgb(58 100 240 / 0.1), rgb(124 156 255 / 0.16));
+  --neutral: light-dark(#c3c7d1, #5a5f6e);
   --success-soft: light-dark(rgb(47 180 124 / 0.14), rgb(47 180 124 / 0.2));
   --warning: light-dark(#b25e00, #ffb45c);
   --radius: 18px;

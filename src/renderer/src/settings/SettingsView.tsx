@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useAppInfo, useSettingsView } from '../hooks/useBridge'
 import { CalendarsSection } from './CalendarsSection'
+import { CategoriesSection } from './CategoriesSection'
 import { GeneralSection } from './GeneralSection'
+import { HoursSection } from './HoursSection'
 import { KeywordsSection } from './KeywordsSection'
 import './settings.css'
 
@@ -29,10 +31,9 @@ export function SettingsView() {
       </header>
 
       <CalendarsSection view={view} isDemo={info.isDemo} />
-      <KeywordsSection
-        keywords={view.settings.keywords}
-        onChange={(k) => update({ keywords: k })}
-      />
+      <KeywordsSection settings={view.settings} onChange={update} />
+      <CategoriesSection settings={view.settings} onChange={update} />
+      <HoursSection settings={view.settings} onChange={update} />
       <GeneralSection
         view={view}
         platform={info.platform}

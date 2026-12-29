@@ -16,7 +16,13 @@ export function useNow(): number {
       timer = setTimeout(tick, 60_000 - (current % 60_000) + 50)
     }
     timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50)
-    return () => clearTimeout(timer)
+    // Timers may be late by up to a minute after sleep, but main refreshes the calendars at
+    // once and announces it. Reading the clock then moves the widget to the new day right away.
+    const unsubscribe = window.api.onCalendarState(() => setNow(Date.now()))
+    return () => {
+      clearTimeout(timer)
+      unsubscribe()
+    }
   }, [])
   return now
 }

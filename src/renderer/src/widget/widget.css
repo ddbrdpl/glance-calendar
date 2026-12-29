@@ -25,10 +25,10 @@
 }
 
 /* Header */
-.header {
+.header__top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .header__weekday {
@@ -39,7 +39,29 @@
 }
 
 .header__date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Fits the button, so the content below does not jump when it appears. */
+  min-height: 20px;
   color: var(--text-muted);
+}
+
+.today-button {
+  padding: 1px 9px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.today-button:hover {
+  background: var(--accent);
+  color: white;
 }
 
 .icon-button {
@@ -138,6 +160,14 @@
   font-weight: 600;
 }
 
+.next-card__bar {
+  align-self: stretch;
+  flex: none;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--neutral);
+}
+
 .next-card__when {
   font-variant-numeric: tabular-nums;
 }
@@ -157,6 +187,41 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+
+.dot--small {
+  width: 6px;
+  height: 6px;
+}
+
+/* Monthly hours */
+.hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+}
+
+.hours__item {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hours__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hours__value {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Day lists */
@@ -215,6 +280,15 @@
 .event__bar {
   align-self: stretch;
   border-radius: 2px;
+  /* No category; overridden inline otherwise. */
+  background: var(--neutral);
+}
+
+.event__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .event__time {
@@ -241,7 +315,7 @@
   font-size: 12px;
 }
 
-.event--past {
+.day--dim-past .event--past {
   opacity: 0.45;
 }
 
@@ -292,6 +366,33 @@
 .empty__title {
   font-size: 15px;
   font-weight: 600;
+}
+
+/* One-time hint about categories */
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+}
+
+.hint__text {
+  flex: 1;
+}
+
+.hint__button {
+  padding: 2px 6px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hint__button--quiet {
+  color: var(--text-muted);
 }
 
 /* Status */
