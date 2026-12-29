@@ -29,7 +29,9 @@
     "openSettings": "Otevřít nastavení",
     "updated": "Aktualizováno: {{time}}",
     "notLoaded": "Zatím nenačteno",
-    "offline": "Offline"
+    "offline": "Offline",
+    "categoriesHint": "Nové: kategorie událostí a hodiny za měsíc",
+    "setUp": "Nastavit"
   },
   "error": {
     "network": "bez připojení",
@@ -93,7 +95,36 @@
     "example": "např. směna",
     "add": "Přidat…",
     "addLabel": "Přidat klíčové slovo",
-    "remove": "Odebrat „{{keyword}}“"
+    "remove": "Odebrat „{{keyword}}“",
+    "category": "Započítat tyto události do kategorie"
+  },
+  "categories": {
+    "title": "Kategorie",
+    "hint": "Událost dostane první kategorii ze seznamu, jejíž klíčové slovo je v názvu události.",
+    "offer": "Rozdělte události do kategorií: budou mít vlastní barvy a widget spočítá hodiny. Začněte s těmito, změnit je můžete kdykoli:",
+    "starter": {
+      "work": "Práce",
+      "study": "Studium",
+      "leisure": "Volný čas"
+    },
+    "addStarter": "Přidat kategorie",
+    "notNow": "Teď ne",
+    "add": "Přidat kategorii",
+    "keywords": "Klíčová slova v názvu",
+    "keywordsExample": "např. přednáška, seminář",
+    "noKeywords": "žádná klíčová slova",
+    "moveUp": "Posunout „{{name}}“ výš",
+    "confirmRemove": "Odebrat kategorii „{{name}}“? Události v kalendáři zůstanou.",
+    "saveFailed": "Kategorii se nepodařilo uložit. Zkuste to znovu.",
+    "calendarDefaults": "Výchozí kategorie kalendáře",
+    "calendarDefaultsHint": "Pro události, kterým neodpovídá žádné klíčové slovo.",
+    "none": "Bez kategorie",
+    "notLinked": "Nezapočítávat"
+  },
+  "hours": {
+    "title": "Hodiny za měsíc",
+    "show": "Zobrazovat součet hodin",
+    "categories": "Které kategorie zobrazit"
   },
   "general": {
     "title": "Obecné",

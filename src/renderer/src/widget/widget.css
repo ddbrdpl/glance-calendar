@@ -316,6 +316,33 @@
   font-weight: 600;
 }
 
+/* One-time hint about categories */
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+}
+
+.hint__text {
+  flex: 1;
+}
+
+.hint__button {
+  padding: 2px 6px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hint__button--quiet {
+  color: var(--text-muted);
+}
+
 /* Status */
 .status {
   font-size: 11px;

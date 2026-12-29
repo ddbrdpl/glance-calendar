@@ -37,11 +37,14 @@ export const WindowBoundsSchema = z.object({
 })
 export type WindowBounds = z.infer<typeof WindowBoundsSchema>
 
-const Keywords = z.array(z.string().max(60)).max(20)
+export const KEYWORD_LIMITS = { count: 20, length: 60 } as const
+export const CATEGORY_LIMITS = { count: 20, name: 40 } as const
+
+const Keywords = z.array(z.string().max(KEYWORD_LIMITS.length)).max(KEYWORD_LIMITS.count)
 
 export const CategorySchema = z.object({
   id: z.string().min(1).max(64),
-  name: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(1).max(CATEGORY_LIMITS.name),
   color: HexColor,
   keywords: Keywords,
   inTotals: z.boolean(),
@@ -53,7 +56,7 @@ const editable = {
   /** In priority order. `null`: the starter categories have not been offered yet. */
   categories: z
     .array(CategorySchema)
-    .max(20)
+    .max(CATEGORY_LIMITS.count)
     .refine((list) => new Set(list.map((c) => c.id)).size === list.length, 'duplicate-id')
     .nullable(),
   /** The category that also counts the "Work today" events, see `buildCategoryRules`. */
@@ -109,6 +112,8 @@ export const CalendarInputSchema = z.object({
   name: CalendarConfigSchema.shape.name,
   color: HexColor,
   enabled: z.boolean().default(true),
+  /** `null` clears the default category; omit to keep it. */
+  defaultCategoryId: z.string().min(1).nullable().optional(),
   /** Required for a new calendar; omit to keep the stored link. */
   url: CalendarUrlSchema.optional(),
 })

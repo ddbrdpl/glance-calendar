@@ -29,7 +29,9 @@
     "openSettings": "Open settings",
     "updated": "Updated {{time}}",
     "notLoaded": "Not loaded yet",
-    "offline": "Offline"
+    "offline": "Offline",
+    "categoriesHint": "New: event categories and monthly hours",
+    "setUp": "Set up"
   },
   "error": {
     "network": "no connection",
@@ -91,7 +93,36 @@
     "example": "e.g. shift",
     "add": "Add…",
     "addLabel": "Add keyword",
-    "remove": "Remove {{keyword}}"
+    "remove": "Remove {{keyword}}",
+    "category": "Also count these events in"
+  },
+  "categories": {
+    "title": "Categories",
+    "hint": "An event gets the first category in this list whose keyword appears in its title.",
+    "offer": "Sort events into categories to color them and to see how many hours each one takes. Start with these and change them any time:",
+    "starter": {
+      "work": "Work",
+      "study": "Study",
+      "leisure": "Leisure"
+    },
+    "addStarter": "Add categories",
+    "notNow": "Not now",
+    "add": "Add category",
+    "keywords": "Keywords in the title",
+    "keywordsExample": "e.g. lecture, seminar",
+    "noKeywords": "no keywords",
+    "moveUp": "Move “{{name}}” up",
+    "confirmRemove": "Remove the category “{{name}}”? Events stay in the calendar.",
+    "saveFailed": "Could not save the category. Please try again.",
+    "calendarDefaults": "Default category of a calendar",
+    "calendarDefaultsHint": "For events that match no keyword.",
+    "none": "No category",
+    "notLinked": "Do not count"
+  },
+  "hours": {
+    "title": "Monthly hours",
+    "show": "Show hours in the widget",
+    "categories": "Categories to show"
   },
   "general": {
     "title": "General",

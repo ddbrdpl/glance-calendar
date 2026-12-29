@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TestUrlResult } from '@shared/calendarState'
-import { CALENDAR_COLORS } from '@shared/palette'
 import { CalendarUrlSchema } from '@shared/settings'
+import { ColorPicker } from './ColorPicker'
 
 interface Props {
   /** With an id: edit that calendar. Without: add a new one. */
@@ -117,23 +117,7 @@ export function CalendarForm({ initial, maskedUrl, onDone, canCancel = true }: P
         />
       </label>
 
-      <fieldset className="field">
-        <legend className="field__label">{t('form.color')}</legend>
-        <div className="swatches">
-          {CALENDAR_COLORS.map((c) => (
-            <label key={c} className="swatch" style={{ background: c }} title={c}>
-              <input
-                type="radio"
-                name={`${fieldId}-color`}
-                value={c}
-                checked={color === c}
-                onChange={() => setColor(c)}
-                aria-label={c}
-              />
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <ColorPicker value={color} onChange={setColor} />
 
       {error && <p className="field__error">{error}</p>}
 

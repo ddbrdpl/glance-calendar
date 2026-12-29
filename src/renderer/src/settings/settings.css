@@ -46,6 +46,11 @@ html:has(.settings) body {
   font-size: 14px;
 }
 
+.section h3 {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
 .section p {
   margin: 0;
 }
@@ -341,6 +346,31 @@ html:has(.settings) body {
   font: inherit;
 }
 
+/* Categories */
+.starter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.starter__name {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.check input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 /* General */
 .row {
   display: flex;
@@ -351,6 +381,13 @@ html:has(.settings) body {
 
 .row .input {
   width: auto;
+  max-width: 50%;
+}
+
+.row__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .segmented {

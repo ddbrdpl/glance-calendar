@@ -9,6 +9,7 @@ import { useCalendarState } from '../hooks/useBridge'
 import { useDayEvents } from '../hooks/useDayEvents'
 import { useLocale } from '../hooks/useLocale'
 import { useNow } from '../hooks/useNow'
+import { CategoriesHint } from './CategoriesHint'
 import { DaySection } from './DaySection'
 import { Header } from './Header'
 import { KeyScheduleCard } from './KeyScheduleCard'
@@ -106,6 +107,7 @@ export function Widget({ settings }: { settings: Settings }) {
               emptyText={t('widget.nothingTomorrow')}
             />
           </div>
+          {settings.categories === null && <CategoriesHint />}
         </>
       )}
 
