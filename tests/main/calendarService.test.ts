@@ -1,8 +1,9 @@
 import { join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CacheStore } from '../../src/main/calendar/cacheStore'
 import { CalendarService } from '../../src/main/calendar/calendarService'
 import { FetchError } from '../../src/main/calendar/fetcher'
+import * as icsParser from '../../src/main/calendar/icsParser'
 import type { IcsSource } from '../../src/main/calendar/sources'
 import { SettingsStore } from '../../src/main/settings/settingsStore'
 import type { CalendarConfig } from '../../src/shared/settings'
@@ -15,15 +16,15 @@ vi.mock('../../src/main/logger', () => ({
 
 const NOW = at('2026-03-10T12:00')
 
-const ics = (title: string) =>
+const ics = (title: string, day = '20260310') =>
   [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'BEGIN:VEVENT',
     `UID:${title}@test`,
     'DTSTAMP:20260101T000000Z',
-    'DTSTART:20260310T090000',
-    'DTEND:20260310T100000',
+    `DTSTART:${day}T090000`,
+    `DTEND:${day}T100000`,
     `SUMMARY:${title}`,
     'END:VEVENT',
     'END:VCALENDAR',
@@ -53,8 +54,16 @@ async function setup(calendars: CalendarConfig[], answers: Record<string, string
   await settings.update((s) => ({ ...s, calendars }))
   const cache = new CacheStore(join(dir, 'cache'))
   const fake = fakeSource(answers)
-  const create = () => new CalendarService({ settings, cache, source: fake.source, now: () => NOW })
-  return { service: create(), create, fake }
+  const zone = { current: 'Europe/Prague' }
+  const create = () =>
+    new CalendarService({
+      settings,
+      cache,
+      source: fake.source,
+      now: () => NOW,
+      timeZone: () => zone.current,
+    })
+  return { service: create(), create, fake, zone }
 }
 
 const titles = (service: CalendarService) =>
@@ -126,6 +135,61 @@ describe('CalendarService', () => {
     const restarted = create()
     await restarted.init()
     expect(titles(restarted)).toEqual([])
+  })
+})
+
+describe('CalendarService.getDay', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const dayTitles = (service: CalendarService, day: string) =>
+    service.getDay(day).map((e) => e.title)
+
+  it('returns days far outside the pushed state, from enabled calendars only', async () => {
+    const { service } = await setup([calendar('a'), calendar('off', false)], {
+      a: ics('Old', '20190501'),
+      off: ics('Hidden', '20190501'),
+    })
+    await service.refresh()
+    expect(titles(service)).toEqual([])
+    expect(dayTitles(service, '2019-05-01')).toEqual(['Old'])
+    expect(dayTitles(service, '2019-05-02')).toEqual([])
+  })
+
+  it('leaves out all-day events of the neighbouring days', async () => {
+    const holiday = ics('Holiday')
+      .replace('DTSTART:20260310T090000', 'DTSTART;VALUE=DATE:20260310')
+      .replace('DTEND:20260310T100000', 'DTEND;VALUE=DATE:20260311')
+    const { service } = await setup([calendar('a')], { a: holiday })
+    await service.refresh()
+    expect(dayTitles(service, '2026-03-09')).toEqual([])
+    expect(dayTitles(service, '2026-03-10')).toEqual(['Holiday'])
+    expect(dayTitles(service, '2026-03-11')).toEqual([])
+  })
+
+  it('works offline from the disk cache', async () => {
+    const { service, create, fake } = await setup([calendar('a')], { a: ics('Old', '20190501') })
+    await service.refresh()
+    fake.answers['a'] = new FetchError('network')
+    const restarted = create()
+    await restarted.init()
+    await restarted.refresh()
+    expect(dayTitles(restarted, '2019-05-01')).toEqual(['Old'])
+  })
+
+  it('parses a feed once, and again only after a download or a time zone change', async () => {
+    const parse = vi.spyOn(icsParser, 'parseCalendar')
+    const { service, fake, zone } = await setup([calendar('a')], { a: ics('Alpha') })
+    await service.refresh()
+    for (let day = 1; day <= 9; day++) service.getDay(`2026-03-0${day}`)
+    expect(parse).toHaveBeenCalledTimes(1)
+
+    fake.answers['a'] = ics('Beta')
+    await service.refresh()
+    expect(dayTitles(service, '2026-03-10')).toEqual(['Beta'])
+    expect(parse).toHaveBeenCalledTimes(2)
+
+    zone.current = 'America/New_York'
+    service.getDay('2026-03-10')
+    expect(parse).toHaveBeenCalledTimes(3)
   })
 })
 

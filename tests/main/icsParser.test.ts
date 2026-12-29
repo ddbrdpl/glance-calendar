@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { parseIcs } from '../../src/main/calendar/icsParser'
+import {
+  expandCalendar,
+  parseCalendar,
+  type ExpandOptions,
+} from '../../src/main/calendar/icsParser'
 import { buildAgenda } from '../../src/shared/core/agenda'
 import { selectKeySchedule } from '../../src/shared/core/keyEvents'
 import { addDays, dayInterval, toLocalDate } from '../../src/shared/core/time'
 import type { CalendarEvent } from '../../src/shared/core/types'
 import { at, readDemo, readFixture } from '../helpers'
+
+const parseIcs = (text: string, options: ExpandOptions) =>
+  expandCalendar(parseCalendar(text), options)
 
 const window = { start: at('2026-03-01T00:00'), end: at('2026-04-30T00:00') }
 const parse = (file: string) => parseIcs(readFixture(file), { calendarId: 'cal', window })
@@ -14,7 +21,7 @@ const startOf = (e: CalendarEvent): Date => {
   return new Date(e.timing.start)
 }
 
-describe('parseIcs: recurring events', () => {
+describe('icsParser: recurring events', () => {
   const { events, skipped } = parse('recurring-prague.ics')
 
   it('expands the weekly rule with EXDATE and cancelled overrides removed', () => {
@@ -52,7 +59,7 @@ describe('parseIcs: recurring events', () => {
   })
 })
 
-describe('parseIcs: single events', () => {
+describe('icsParser: single events', () => {
   const { events } = parse('mixed.ics')
   const byTitle = (title: string) => events.find((e) => e.title === title)
 
@@ -98,6 +105,44 @@ describe('parseIcs: single events', () => {
   it('returns nothing for an empty calendar', () => {
     const empty = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n'
     expect(parseIcs(empty, { calendarId: 'cal', window })).toEqual({ events: [], skipped: 0 })
+  })
+})
+
+describe('icsParser: any window from one parse', () => {
+  const calendar = parseCalendar(readFixture('recurring-prague.ics'))
+  const titlesOn = (day: string) =>
+    expandCalendar(calendar, { calendarId: 'cal', window: dayInterval(day) }).events.map(
+      (e) => e.title,
+    )
+
+  it('expands separate days, including an override and an excluded date', () => {
+    expect(titlesOn('2026-03-09')).toEqual(['Weekly sync'])
+    expect(titlesOn('2026-03-16')).toEqual([])
+    expect(titlesOn('2026-03-23')).toEqual(['Weekly sync (moved)'])
+    // The same day again: expanding does not change the parsed data.
+    expect(titlesOn('2026-03-09')).toEqual(['Weekly sync'])
+  })
+
+  it('has no distance limit for an endless rule', () => {
+    const endless = parseCalendar(
+      [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'BEGIN:VEVENT',
+        'UID:daily@test',
+        'DTSTART:20260101T090000',
+        'DTEND:20260101T100000',
+        'RRULE:FREQ=DAILY',
+        'SUMMARY:Daily',
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n'),
+    )
+    const { events } = expandCalendar(endless, {
+      calendarId: 'cal',
+      window: dayInterval('2126-01-15'),
+    })
+    expect(events.map((e) => startOf(e))).toEqual([new Date(2126, 0, 15, 9)])
   })
 })
 

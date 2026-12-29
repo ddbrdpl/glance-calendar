@@ -2,13 +2,18 @@ import ical, { type EventInstance, type ParameterValue, type VEvent } from 'node
 import { addDays, toLocalDate } from '@shared/core/time'
 import type { CalendarEvent, EventTiming, Interval } from '@shared/core/types'
 
-export interface ParseOptions {
+/** A parsed feed. Opaque outside this file, so nothing else depends on node-ical's data model. */
+export interface ParsedCalendar {
+  readonly components: readonly VEvent[]
+}
+
+export interface ExpandOptions {
   calendarId: string
   /** Only occurrences overlapping this window are returned. */
   window: Interval
 }
 
-export interface ParseResult {
+export interface ExpandResult {
   events: CalendarEvent[]
   /** VEVENTs that could not be read (malformed rule, missing dates…). */
   skipped: number
@@ -46,24 +51,36 @@ function timingOf(instance: EventInstance): EventTiming {
   return { kind: 'timed', start, end: Math.max(start, instance.end.getTime()) }
 }
 
+export const systemTimeZone = (): string => new Intl.DateTimeFormat().resolvedOptions().timeZone
+
 /**
- * Parses iCalendar text into a flat list of event occurrences inside `window`.
+ * Reads iCalendar text. This is the slow step (about 100 ms for a large feed), so
+ * callers keep the result and expand it as often as they like.
+ *
+ * All-day and floating times are fixed to the system time zone here, so parse again when it
+ * changes.
+ */
+export function parseCalendar(text: string): ParsedCalendar {
+  const parsed = ical.sync.parseICS(text)
+  return { components: Object.values(parsed).filter(isVEvent) }
+}
+
+/**
+ * Turns a parsed feed into a flat list of event occurrences inside `window`. Takes a
+ * few milliseconds for any window, however far from today.
  *
  * Recurrence expansion (RRULE, EXDATE, RECURRENCE-ID overrides, DST) is
  * delegated to node-ical's `expandRecurringEvent`. This function only maps its
- * output to our own `CalendarEvent` type, so the rest of the app never depends
- * on node-ical's data model.
+ * output to our own `CalendarEvent` type.
  */
-export function parseIcs(text: string, options: ParseOptions): ParseResult {
-  const parsed = ical.sync.parseICS(text)
+export function expandCalendar(calendar: ParsedCalendar, options: ExpandOptions): ExpandResult {
   const from = new Date(options.window.start)
   const to = new Date(options.window.end)
 
   const events: CalendarEvent[] = []
   let skipped = 0
 
-  for (const component of Object.values(parsed)) {
-    if (!isVEvent(component)) continue
+  for (const component of calendar.components) {
     try {
       // expandOngoing: also return events that began before the window but are still running.
       const instances = ical.expandRecurringEvent(component, { from, to, expandOngoing: true })

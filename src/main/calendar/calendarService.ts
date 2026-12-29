@@ -1,12 +1,13 @@
 import type { CalendarState, CalendarStatus, FetchErrorKind } from '@shared/calendarState'
+import { eventsOnDay } from '@shared/core/agenda'
 import { addDays, dayInterval, toLocalDate } from '@shared/core/time'
-import type { CalendarEvent } from '@shared/core/types'
+import type { CalendarEvent, LocalDate } from '@shared/core/types'
 import type { CalendarConfig } from '@shared/settings'
 import { logger } from '../logger'
 import type { SettingsStore } from '../settings/settingsStore'
 import type { CacheStore } from './cacheStore'
 import { FetchError } from './fetcher'
-import { parseIcs } from './icsParser'
+import { expandCalendar, parseCalendar, systemTimeZone, type ParsedCalendar } from './icsParser'
 import type { IcsSource } from './sources'
 
 export interface CalendarServiceDeps {
@@ -14,9 +15,13 @@ export interface CalendarServiceDeps {
   cache: CacheStore
   source: IcsSource
   now?: () => number
+  timeZone?: () => string
 }
 
-/** How far around today occurrences are expanded. Enough for "next event" a couple of weeks out. */
+/**
+ * How far around today occurrences are part of the pushed state. Enough for "next event" a
+ * couple of weeks out; any other day is expanded on request by `getDay`.
+ */
 const DAYS_BACK = 1
 const DAYS_AHEAD = 15
 
@@ -24,6 +29,8 @@ interface Loaded {
   lastSuccessAt?: number
   error?: FetchErrorKind
   ics?: string
+  /** `ics` parsed once. A new download replaces the whole entry, which also drops this. */
+  parsed?: { calendar: ParsedCalendar; timeZone: string }
 }
 
 type Listener = (state: CalendarState) => void
@@ -41,9 +48,11 @@ export class CalendarService {
   private refreshing = false
   private state: CalendarState = { events: [], calendars: [], refreshing: false, offline: false }
   private readonly now: () => number
+  private readonly timeZone: () => string
 
   constructor(private readonly deps: CalendarServiceDeps) {
     this.now = deps.now ?? Date.now
+    this.timeZone = deps.timeZone ?? systemTimeZone
   }
 
   /** Loads cached feeds from disk so the widget has data before the first download. */
@@ -85,6 +94,17 @@ export class CalendarService {
     return this.state
   }
 
+  /** Events of the enabled calendars that overlap one local day, sorted, from loaded data only. */
+  getDay(day: LocalDate): CalendarEvent[] {
+    const window = dayInterval(day)
+    const events = this.enabledCalendars().flatMap((calendar) => {
+      const parsed = this.parsed(calendar.id)
+      return parsed ? expandCalendar(parsed, { calendarId: calendar.id, window }).events : []
+    })
+    // node-ical includes both ends of the window, so all-day events of the next day come along.
+    return eventsOnDay(events, day)
+  }
+
   onChange(listener: Listener): () => void {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
@@ -102,10 +122,11 @@ export class CalendarService {
     const calendars: CalendarStatus[] = []
     for (const calendar of this.enabledCalendars()) {
       const loaded = this.loaded.get(calendar.id) ?? {}
-      if (loaded.ics) {
-        const parsed = parseIcs(loaded.ics, { calendarId: calendar.id, window })
-        if (parsed.skipped > 0) logger.warn(`Skipped ${parsed.skipped} unreadable events`)
-        events.push(...parsed.events)
+      const parsed = this.parsed(calendar.id)
+      if (parsed) {
+        const expanded = expandCalendar(parsed, { calendarId: calendar.id, window })
+        if (expanded.skipped > 0) logger.warn(`Skipped ${expanded.skipped} unreadable events`)
+        events.push(...expanded.events)
       }
       calendars.push({
         id: calendar.id,
@@ -123,6 +144,17 @@ export class CalendarService {
       offline: calendars.some((c) => c.error !== undefined && c.lastSuccessAt !== undefined),
     }
     for (const listener of this.listeners) listener(this.state)
+  }
+
+  /** The parsed feed, reused until its text or the system time zone changes. */
+  private parsed(id: string): ParsedCalendar | undefined {
+    const loaded = this.loaded.get(id)
+    if (!loaded?.ics) return undefined
+    const timeZone = this.timeZone()
+    if (loaded.parsed?.timeZone !== timeZone) {
+      loaded.parsed = { calendar: parseCalendar(loaded.ics), timeZone }
+    }
+    return loaded.parsed.calendar
   }
 
   private enabledCalendars(): CalendarConfig[] {

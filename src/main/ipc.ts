@@ -3,12 +3,13 @@ import { BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { z } from 'zod'
 import type { CalendarState, TestUrlResult } from '@shared/calendarState'
 import { IpcChannel, type AppInfo, type SettingsView } from '@shared/ipc-contract'
+import { LocalDateSchema } from '@shared/localDateSchema'
 import { CalendarInputSchema, CalendarUrlSchema, SettingsPatchSchema } from '@shared/settings'
 import type { WindowModeSupport } from '@shared/windowMode'
 import type { AutoLaunch } from './autoLaunch'
 import type { CalendarService } from './calendar/calendarService'
 import { FetchError, fetchIcs, maskCalendarUrl, type FetchFn } from './calendar/fetcher'
-import { parseIcs } from './calendar/icsParser'
+import { expandCalendar, parseCalendar } from './calendar/icsParser'
 import type { RefreshScheduler } from './calendar/scheduler'
 import type { Localization } from './localization'
 import { logger } from './logger'
@@ -119,13 +120,15 @@ export function registerIpc(deps: IpcDeps): void {
       const ics = await fetchIcs(url, { fetchFn: deps.fetchFn })
       const now = Date.now()
       const window = { start: now - 365 * 86_400_000, end: now + 365 * 86_400_000 }
-      return { ok: true, eventCount: parseIcs(ics, { calendarId: 'test', window }).events.length }
+      const { events } = expandCalendar(parseCalendar(ics), { calendarId: 'test', window })
+      return { ok: true, eventCount: events.length }
     } catch (error) {
       return { ok: false, error: error instanceof FetchError ? error.kind : 'network' }
     }
   })
 
   handle(IpcChannel.GetCalendarState, z.undefined(), () => calendars.getState())
+  handle(IpcChannel.GetDay, LocalDateSchema, (day) => calendars.getDay(day))
   handle(IpcChannel.RefreshCalendars, z.undefined(), () => scheduler.runNow())
   handle(IpcChannel.OpenSettings, z.undefined(), () => {
     openSettingsWindow(deps.localization)

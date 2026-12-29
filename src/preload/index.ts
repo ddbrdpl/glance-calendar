@@ -20,6 +20,7 @@ const api: GlanceApi = {
   removeCalendar: (id) => ipcRenderer.invoke(IpcChannel.RemoveCalendar, id),
   testCalendarUrl: (url) => ipcRenderer.invoke(IpcChannel.TestCalendarUrl, url),
   getCalendarState: () => ipcRenderer.invoke(IpcChannel.GetCalendarState),
+  getDay: (day) => ipcRenderer.invoke(IpcChannel.GetDay, day),
   refreshCalendars: () => ipcRenderer.invoke(IpcChannel.RefreshCalendars),
   openSettings: () => ipcRenderer.invoke(IpcChannel.OpenSettings),
   setAutoLaunch: (enabled) => ipcRenderer.invoke(IpcChannel.SetAutoLaunch, enabled),
