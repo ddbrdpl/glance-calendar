@@ -152,7 +152,7 @@ export class CalendarService {
     if (!loaded?.ics) return undefined
     const timeZone = this.timeZone()
     if (loaded.parsed?.timeZone !== timeZone) {
-      loaded.parsed = { calendar: parseCalendar(loaded.ics), timeZone }
+      loaded.parsed = { calendar: parseCalendar(loaded.ics, timeZone), timeZone }
     }
     return loaded.parsed.calendar
   }

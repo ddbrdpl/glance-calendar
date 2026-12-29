@@ -146,6 +146,48 @@ describe('icsParser: any window from one parse', () => {
   })
 })
 
+describe('icsParser: floating times (no time zone)', () => {
+  const calendar = parseCalendar(
+    [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      'UID:shift@test',
+      'DTSTART:20260105T070000',
+      'DTEND:20260105T153000',
+      'RRULE:FREQ=WEEKLY;BYDAY=MO',
+      'EXDATE:20260713T070000',
+      'SUMMARY:Shift',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:late@test',
+      'DTSTART:20260106T003000',
+      'DTEND:20260106T013000',
+      'RRULE:FREQ=WEEKLY;BYDAY=TU',
+      'SUMMARY:Just after midnight',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n'),
+  )
+  const on = (day: string) =>
+    expandCalendar(calendar, { calendarId: 'cal', window: dayInterval(day) }).events
+
+  it('keeps local time when a winter rule reaches summer', () => {
+    expect(on('2026-07-06').map((e) => e.timing)).toEqual([
+      { kind: 'timed', start: at('2026-07-06T07:00'), end: at('2026-07-06T15:30') },
+    ])
+  })
+
+  it('applies a floating EXDATE in summer', () => {
+    expect(on('2026-07-13')).toEqual([])
+  })
+
+  it('keeps the weekday of an event just after midnight', () => {
+    expect(on('2026-01-13').map(startOf)).toEqual([new Date(2026, 0, 13, 0, 30)])
+    expect(on('2026-07-07').map(startOf)).toEqual([new Date(2026, 6, 7, 0, 30)])
+  })
+})
+
 describe('demo calendars', () => {
   // The demo must never go stale: check the four weeks starting today, whatever "today" is.
   const today = toLocalDate(Date.now())

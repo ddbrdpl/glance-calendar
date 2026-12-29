@@ -53,6 +53,26 @@ function timingOf(instance: EventInstance): EventTiming {
 
 export const systemTimeZone = (): string => new Intl.DateTimeFormat().resolvedOptions().timeZone
 
+const VEVENT_BLOCK = /^BEGIN:VEVENT\r?$[\s\S]*?^END:VEVENT\r?$/gim
+/** A date-time property without a zone: no TZID parameter and no trailing Z. */
+const FLOATING_DATE =
+  /^(DTSTART|DTEND|RECURRENCE-ID|EXDATE|RDATE)(;VALUE=DATE-TIME)?:(?=\d{8}T\d{6}(?![\dZ]))/gim
+
+/**
+ * "Floating" times (`DTSTART:20260105T070000`) mean local time wherever you are, but
+ * node-ical repeats them at a fixed UTC offset: a 7:00 shift created in winter would show
+ * at 8:00 in summer, and one just after midnight could land on the wrong weekday. Naming
+ * the zone makes the rule follow local time. VTIMEZONE blocks, whose dates are floating by
+ * definition, stay untouched.
+ */
+function pinFloatingTimes(text: string, timeZone: string): string {
+  return text.replace(VEVENT_BLOCK, (event) =>
+    event.replace(FLOATING_DATE, (_match, name: string, value = '') => {
+      return `${name}${value};TZID=${timeZone}:`
+    }),
+  )
+}
+
 /**
  * Reads iCalendar text. This is the slow step (about 100 ms for a large feed), so
  * callers keep the result and expand it as often as they like.
@@ -60,8 +80,8 @@ export const systemTimeZone = (): string => new Intl.DateTimeFormat().resolvedOp
  * All-day and floating times are fixed to the system time zone here, so parse again when it
  * changes.
  */
-export function parseCalendar(text: string): ParsedCalendar {
-  const parsed = ical.sync.parseICS(text)
+export function parseCalendar(text: string, timeZone = systemTimeZone()): ParsedCalendar {
+  const parsed = ical.sync.parseICS(pinFloatingTimes(text, timeZone))
   return { components: Object.values(parsed).filter(isVEvent) }
 }
 
