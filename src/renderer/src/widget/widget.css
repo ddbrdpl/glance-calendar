@@ -160,6 +160,14 @@
   font-weight: 600;
 }
 
+.next-card__bar {
+  align-self: stretch;
+  flex: none;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--neutral);
+}
+
 .next-card__when {
   font-variant-numeric: tabular-nums;
 }
@@ -179,6 +187,41 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+
+.dot--small {
+  width: 6px;
+  height: 6px;
+}
+
+/* Monthly hours */
+.hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+}
+
+.hours__item {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hours__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hours__value {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Day lists */
@@ -237,6 +280,15 @@
 .event__bar {
   align-self: stretch;
   border-radius: 2px;
+  /* No category; overridden inline otherwise. */
+  background: var(--neutral);
+}
+
+.event__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .event__time {

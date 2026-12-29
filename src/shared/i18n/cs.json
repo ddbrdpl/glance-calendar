@@ -124,7 +124,8 @@
   "hours": {
     "title": "Hodiny za měsíc",
     "show": "Zobrazovat součet hodin",
-    "categories": "Které kategorie zobrazit"
+    "categories": "Které kategorie zobrazit",
+    "since": "Od {{date}}:"
   },
   "general": {
     "title": "Obecné",

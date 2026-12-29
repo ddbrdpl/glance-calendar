@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   eventTimeLabel,
   formatCountdown,
+  formatDayMonth,
   formatHeaderDate,
+  formatHours,
   formatRelativeDay,
   formatTimeRange,
   formatUpdatedAt,
@@ -27,6 +29,36 @@ describe('formatTimeRange', () => {
   it('shows plain times for a range across midnight', () => {
     const night = { start: at('2026-03-10T22:00'), end: at('2026-03-11T06:00') }
     expect(plain(formatTimeRange(night, 'ru'))).toBe('22:00–6:00')
+  })
+})
+
+describe('formatHours', () => {
+  const minutes = (n: number) => n * 60_000
+
+  it('shows hours and minutes in each language', () => {
+    expect(plain(formatHours(minutes(62 * 60 + 30), 'ru'))).toBe('62 ч 30 мин')
+    expect(plain(formatHours(minutes(62 * 60 + 30), 'en-GB'))).toBe('62h 30m')
+    expect(plain(formatHours(minutes(62 * 60 + 30), 'cs'))).toBe('62 h, 30 min')
+  })
+
+  it('drops the part that is zero and never turns hours into days', () => {
+    expect(plain(formatHours(minutes(160 * 60), 'ru'))).toBe('160 ч')
+    expect(plain(formatHours(minutes(45), 'ru'))).toBe('45 мин')
+  })
+
+  it('ignores a started minute, and returns null below one', () => {
+    expect(plain(formatHours(minutes(61) + 59_999, 'en-GB'))).toBe('1h 1m')
+    expect(formatHours(59_999, 'ru')).toBeNull()
+    expect(formatHours(0, 'ru')).toBeNull()
+  })
+})
+
+describe('formatDayMonth', () => {
+  it('uses the case that fits after "since"', () => {
+    const first = at('2026-12-01T00:00')
+    expect(formatDayMonth(first, 'ru')).toBe('1 декабря')
+    expect(formatDayMonth(first, 'en-GB')).toBe('1 December')
+    expect(plain(formatDayMonth(first, 'cs'))).toBe('1. prosince')
   })
 })
 

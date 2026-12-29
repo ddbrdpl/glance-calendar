@@ -1,16 +1,17 @@
 import { addDays, toLocalDate } from '@shared/core/time'
 import type { CalendarEvent } from '@shared/core/types'
+import type { MarkEvent } from '@shared/eventMarks'
 import { formatCountdown, formatTime, formatTimeRange, formatWeekdayTime } from '@shared/format'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
   event: CalendarEvent | null
-  color: string | undefined
+  mark: MarkEvent
   now: number
   locale: string
 }
 
-export function NextEventCard({ event, color, now, locale }: Props) {
+export function NextEventCard({ event, mark, now, locale }: Props) {
   const { t } = useTranslation()
 
   if (!event || event.timing.kind !== 'timed') {
@@ -23,6 +24,7 @@ export function NextEventCard({ event, color, now, locale }: Props) {
   }
 
   const { start } = event.timing
+  const { bar, dot, label } = mark(event)
   const countdown = formatCountdown(start - now, locale)
 
   const day = toLocalDate(start)
@@ -41,9 +43,10 @@ export function NextEventCard({ event, color, now, locale }: Props) {
           {countdown ? t('common.in', { duration: countdown }) : t('common.now')}
         </span>
       </div>
-      <div className="next-card__title">
-        <span className="dot" style={{ background: color }} />
+      <div className="next-card__title" title={label || undefined}>
+        <span className="next-card__bar" style={bar ? { background: bar } : undefined} />
         {event.title || t('common.noTitle')}
+        {dot && <span className="dot dot--small" style={{ background: dot }} />}
       </div>
       <div className="next-card__when muted">
         {when}

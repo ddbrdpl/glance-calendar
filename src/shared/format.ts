@@ -76,6 +76,24 @@ export function formatCountdown(ms: number, locale: string): string | null {
   return new Intl.DurationFormat(locale, { style: days > 0 ? 'short' : 'narrow' }).format(parts)
 }
 
+/**
+ * "62 ч 30 мин" / "62h 30m". Hours are not split into days: a month of work is "160 h".
+ * Started minutes do not count. Below one minute → null.
+ */
+export function formatHours(ms: number, locale: string): string | null {
+  const total = Math.floor(ms / 60_000)
+  if (total <= 0) return null
+  const parts = { hours: Math.floor(total / 60), minutes: total % 60 }
+  // The narrow Czech form abbreviates minutes to "m", which reads as metres.
+  const style = locale.startsWith('cs') ? 'short' : 'narrow'
+  return new Intl.DurationFormat(locale, { style }).format(parts)
+}
+
+/** "1 December" / "1 декабря". */
+export function formatDayMonth(instant: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(instant)
+}
+
 /** Same day → time only; otherwise a short date and time. */
 export function formatUpdatedAt(instant: number, now: number, locale: string): string {
   const sameDay = new Date(instant).toDateString() === new Date(now).toDateString()

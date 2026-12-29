@@ -1,6 +1,7 @@
 import type { AgendaItem } from '@shared/core/agenda'
 import { eventInterval } from '@shared/core/time'
 import type { LocalDate } from '@shared/core/types'
+import type { MarkEvent } from '@shared/eventMarks'
 import { eventTimeLabel, type EventTimeLabel } from '@shared/format'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +10,7 @@ interface Props {
   title: string
   day: LocalDate
   items: AgendaItem[]
-  colors: ReadonlyMap<string, string>
+  mark: MarkEvent
   now: number
   locale: string
   emptyText: string
@@ -41,7 +42,7 @@ export function DaySection({
   title,
   day,
   items,
-  colors,
+  mark,
   now,
   locale,
   emptyText,
@@ -55,26 +56,33 @@ export function DaySection({
         <p className="day__empty muted">{emptyText}</p>
       ) : (
         <ul className="events">
-          {items.map((item) => (
-            <li key={item.event.id} className={`event event--${item.status}`}>
-              <span
-                className="event__bar"
-                style={{ background: colors.get(item.event.calendarId) }}
-              />
-              <span className="event__time">
-                {timeText(eventTimeLabel(item.event, day, locale), t)}
-              </span>
-              <span className="event__body">
-                <span className="event__title">{item.event.title || t('common.noTitle')}</span>
-                {item.event.location && (
-                  <span className="event__location">{item.event.location}</span>
+          {items.map((item) => {
+            const { bar, dot, label } = mark(item.event)
+            return (
+              <li
+                key={item.event.id}
+                className={`event event--${item.status}`}
+                title={label || undefined}
+              >
+                <span className="event__bar" style={bar ? { background: bar } : undefined} />
+                <span className="event__time">
+                  {timeText(eventTimeLabel(item.event, day, locale), t)}
+                </span>
+                <span className="event__body">
+                  <span className="event__line">
+                    <span className="event__title">{item.event.title || t('common.noTitle')}</span>
+                    {dot && <span className="dot dot--small" style={{ background: dot }} />}
+                  </span>
+                  {item.event.location && (
+                    <span className="event__location">{item.event.location}</span>
+                  )}
+                </span>
+                {item.status === 'current' && item.event.timing.kind === 'timed' && (
+                  <span className="event__progress" style={{ width: `${progress(item, now)}%` }} />
                 )}
-              </span>
-              {item.status === 'current' && item.event.timing.kind === 'timed' && (
-                <span className="event__progress" style={{ width: `${progress(item, now)}%` }} />
-              )}
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>

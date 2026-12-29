@@ -2,6 +2,7 @@ import { buildAgenda } from '@shared/core/agenda'
 import { selectDay, shownDay, stepDay, type SelectedDay } from '@shared/core/dayNavigation'
 import { selectKeySchedule } from '@shared/core/keyEvents'
 import { addDays, toLocalDate } from '@shared/core/time'
+import { createEventMarker } from '@shared/eventMarks'
 import type { Settings } from '@shared/settings'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +13,7 @@ import { useNow } from '../hooks/useNow'
 import { CategoriesHint } from './CategoriesHint'
 import { DaySection } from './DaySection'
 import { Header } from './Header'
+import { HoursCard } from './HoursCard'
 import { KeyScheduleCard } from './KeyScheduleCard'
 import { NextEventCard } from './NextEventCard'
 import { OtherDay } from './OtherDay'
@@ -35,9 +37,9 @@ export function Widget({ settings }: { settings: Settings }) {
   if (selected !== storedDay) setSelected(selected)
   const dayEvents = useDayEvents(selected, state)
 
-  const colors = useMemo(
-    () => new Map(state?.calendars.map((c) => [c.id, c.color]) ?? []),
-    [state?.calendars],
+  const mark = useMemo(
+    () => createEventMarker(settings, state?.calendars ?? []),
+    [settings, state?.calendars],
   )
 
   if (!state) return <div className="widget widget--loading">{t('common.loading')}</div>
@@ -74,25 +76,21 @@ export function Widget({ settings }: { settings: Settings }) {
           today={today}
           events={dayEvents}
           keywords={settings.keywords}
-          colors={colors}
+          mark={mark}
           now={now}
           locale={locale}
         />
       ) : (
         <>
           <KeyScheduleCard label={t('widget.workToday')} schedule={schedule} locale={locale} />
-          <NextEventCard
-            event={agenda.next}
-            color={agenda.next ? colors.get(agenda.next.calendarId) : undefined}
-            now={now}
-            locale={locale}
-          />
+          <NextEventCard event={agenda.next} mark={mark} now={now} locale={locale} />
+          <HoursCard events={state.events} settings={settings} now={now} locale={locale} />
           <div className="scroll">
             <DaySection
               title={t('widget.today')}
               day={today}
               items={agenda.today}
-              colors={colors}
+              mark={mark}
               now={now}
               locale={locale}
               emptyText={t('widget.nothingToday')}
@@ -101,7 +99,7 @@ export function Widget({ settings }: { settings: Settings }) {
               title={t('widget.tomorrow')}
               day={addDays(today, 1)}
               items={agenda.tomorrow}
-              colors={colors}
+              mark={mark}
               now={now}
               locale={locale}
               emptyText={t('widget.nothingTomorrow')}

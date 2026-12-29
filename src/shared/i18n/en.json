@@ -122,7 +122,8 @@
   "hours": {
     "title": "Monthly hours",
     "show": "Show hours in the widget",
-    "categories": "Categories to show"
+    "categories": "Categories to show",
+    "since": "Since {{date}}:"
   },
   "general": {
     "title": "General",
